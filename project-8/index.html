@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #080b11;
+        font-family: 'Space Grotesk', 'Inter', sans-serif;
+      }
+
+      /* Position subcompositions absolutely to prevent vertical stacking */
+      #root > .clip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+
+      /* Vignette */
+      .shared-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 35%, rgba(4, 6, 10, 0.95) 100%);
+        z-index: 150;
+        pointer-events: none;
+      }
+
+      /* Cyber Scanline Overlay */
+      .scanlines {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          rgba(18, 16, 16, 0) 50%, 
+          rgba(0, 0, 0, 0.25) 50%
+        ), linear-gradient(
+          90deg, 
+          rgba(255, 0, 0, 0.03), 
+          rgba(0, 255, 0, 0.01), 
+          rgba(0, 0, 255, 0.03)
+        );
+        background-size: 100% 4px, 6px 100%;
+        z-index: 151;
+        pointer-events: none;
+      }
+
+      /* Captions container */
+      .captions-container {
+        position: absolute;
+        inset: 0;
+        z-index: 200;
+        pointer-events: none;
+      }
+
+      .caption-box {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .caption-text {
+        position: absolute;
+        bottom: 75px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1200px;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: #f8fafc;
+        text-align: center;
+        line-height: 1.4;
+        text-shadow: 0 0 12px rgba(0, 240, 255, 0.4), 0 4px 8px rgba(0, 0, 0, 0.8);
+      }
+
+      .caption-highlight {
+        color: #00f0ff;
+        text-shadow: 0 0 15px rgba(0, 240, 255, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Root composition container -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Scene 1: The Problem (0s - 3s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene1" 
+        data-composition-src="compositions/Scene1_Intro.html" 
+        data-start="0" 
+        data-duration="3" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 2: Deploy (3s - 6s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene2" 
+        data-composition-src="compositions/Scene2_Hero.html" 
+        data-start="3" 
+        data-duration="3" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 3: Uptime / Always Online (6s - 9s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene3" 
+        data-composition-src="compositions/Scene3_Status.html" 
+        data-start="6" 
+        data-duration="3" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 4: Integrations (9s - 13s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene4" 
+        data-composition-src="compositions/Scene4_Integrate.html" 
+        data-start="9" 
+        data-duration="4" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 5: Action (13s - 16s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene5" 
+        data-composition-src="compositions/Scene5_Action.html" 
+        data-start="13" 
+        data-duration="3" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 6: Branded Outro (16s - 18s) -->
+      <div 
+        class="clip" 
+        data-composition-id="scene6" 
+        data-composition-src="compositions/Scene6_Outro.html" 
+        data-start="16" 
+        data-duration="2" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Shared overlays -->
+      <div class="shared-vignette"></div>
+      <div class="scanlines"></div>
+
+      <!-- Captions (Track 1) -->
+      <div class="captions-container">
+        <!-- Scene 1 -->
+        <div class="clip caption-box" id="caption-1" data-start="0.2" data-duration="2.6" data-track-index="1">
+          <div class="caption-text">Still deploying servers… manually?</div>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="clip caption-box" id="caption-2" data-start="3.2" data-duration="2.6" data-track-index="1">
+          <div class="caption-text">Deploy AI Agents <span class="caption-highlight">in 60 Seconds.</span></div>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="clip caption-box" id="caption-3" data-start="6.2" data-duration="2.6" data-track-index="1">
+          <div class="caption-text">Your OpenClaw Agent. <span class="caption-highlight">Always Online. Always Running.</span></div>
+        </div>
+
+        <!-- Scene 4 -->
+        <div class="clip caption-box" id="caption-4" data-start="9.2" data-duration="3.6" data-track-index="1">
+          <div class="caption-text">Connect Gmail, Slack, GitHub, and Telegram.</div>
+        </div>
+
+        <!-- Scene 5 -->
+        <div class="clip caption-box" id="caption-5" data-start="13.2" data-duration="2.6" data-track-index="1">
+          <div class="caption-text">Stop Managing Servers. <span class="caption-highlight">Start Building.</span></div>
+        </div>
+
+        <!-- Scene 6 -->
+        <div class="clip caption-box" id="caption-6" data-start="16.1" data-duration="1.8" data-track-index="1">
+          <div class="caption-text">With <span class="caption-highlight">Ampere.sh</span></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Helper to split caption text into word spans dynamically
+      function prepareCaptions() {
+        document.querySelectorAll('.caption-text').forEach(box => {
+          const html = box.innerHTML.trim();
+          const temp = document.createElement('div');
+          temp.innerHTML = html;
+          
+          const words = [];
+          temp.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const textWords = node.textContent.trim().split(/\s+/).filter(w => w);
+              textWords.forEach(w => {
+                words.push(`<span class="caption-word" style="display:inline-block; opacity:0; transform:translateY(10px);">${w}</span>`);
+              });
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              const className = node.className;
+              const textWords = node.textContent.trim().split(/\s+/).filter(w => w);
+              textWords.forEach(w => {
+                words.push(`<span class="${className} caption-word" style="display:inline-block; opacity:0; transform:translateY(10px);">${w}</span>`);
+              });
+            }
+          });
+          box.innerHTML = words.join(' ');
+        });
+      }
+
+      prepareCaptions();
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Animate captions dynamically word-by-word
+      // Scene 1
+      tl.to("#caption-1 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, 0.2);
+      tl.to("#caption-1 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 2.6);
+      tl.set("#caption-1 .caption-word", { opacity: 0 }, 2.8);
+
+      // Scene 2
+      tl.to("#caption-2 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, 3.2);
+      tl.to("#caption-2 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 5.6);
+      tl.set("#caption-2 .caption-word", { opacity: 0 }, 5.8);
+
+      // Scene 3
+      tl.to("#caption-3 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power2.out" }, 6.2);
+      tl.to("#caption-3 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 8.6);
+      tl.set("#caption-3 .caption-word", { opacity: 0 }, 8.8);
+
+      // Scene 4
+      tl.to("#caption-4 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power2.out" }, 9.2);
+      tl.to("#caption-4 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 12.6);
+      tl.set("#caption-4 .caption-word", { opacity: 0 }, 12.8);
+
+      // Scene 5
+      tl.to("#caption-5 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, 13.2);
+      tl.to("#caption-5 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 15.6);
+      tl.set("#caption-5 .caption-word", { opacity: 0 }, 15.8);
+
+      // Scene 6
+      tl.to("#caption-6 .caption-word", { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, 16.1);
+      tl.to("#caption-6 .caption-word", { opacity: 0, y: -6, duration: 0.2, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 17.7);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

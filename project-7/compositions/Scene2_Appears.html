@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Nunito', sans-serif;
+        color: #2F2E2C;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #FAF8F5;
+        overflow: hidden;
+        transform-origin: center center;
+        display: block;
+      }
+
+      /* Warm light background blooms */
+      .bg-bloom-1 {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+        left: 610px;
+        top: 190px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .bg-bloom-2 {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        left: 450px;
+        top: 240px;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(139, 120, 90, 0.03) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(139, 120, 90, 0.03) 2px, transparent 2px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 3;
+      }
+
+      /* Central Clay Orb */
+      .core-wrapper {
+        position: absolute;
+        left: 960px;
+        top: 450px;
+        transform: translate(-50%, -50%);
+        z-index: 15;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #central-core {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #ffffff 0%, #d8b4fe 30%, #818cf8 70%, #6366f1 100%);
+        box-shadow: 
+          0 30px 60px rgba(99, 102, 241, 0.25),
+          0 10px 20px rgba(0, 0, 0, 0.05),
+          inset -12px -12px 24px rgba(0, 0, 0, 0.15),
+          inset 12px 12px 24px rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Debossed clay magnet rings */
+      #outer-ring {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border: 4px dashed rgba(168, 85, 247, 0.2);
+        border-radius: 50%;
+        z-index: 8;
+        box-shadow: 
+          inset 2px 2px 5px rgba(120, 110, 90, 0.04),
+          0 4px 10px rgba(255, 255, 255, 0.6);
+        pointer-events: none;
+      }
+
+      /* Orbit system */
+      .orbit-container {
+        position: absolute;
+        left: 960px;
+        top: 450px;
+        width: 0;
+        height: 0;
+        z-index: 10;
+        transform-origin: center center;
+      }
+
+      .orbit-card {
+        position: absolute;
+        width: 200px;
+        height: 70px;
+        border-radius: 35px;
+        border: 2px solid #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 20px;
+        z-index: 10;
+        transform-origin: center center;
+      }
+
+      /* Clay Card Types */
+      .clay-lavender {
+        background: #E9E3FF;
+        color: #3B2375;
+        box-shadow: 
+          0 15px 30px rgba(168, 85, 247, 0.1),
+          inset -4px -4px 10px rgba(168, 85, 247, 0.15),
+          inset 4px 4px 10px #ffffff;
+      }
+      .clay-blue {
+        background: #DCEEFF;
+        color: #1E3A8A;
+        box-shadow: 
+          0 15px 30px rgba(59, 130, 246, 0.1),
+          inset -4px -4px 10px rgba(59, 130, 246, 0.15),
+          inset 4px 4px 10px #ffffff;
+      }
+      .clay-peach {
+        background: #FFEBE3;
+        color: #7C2D12;
+        box-shadow: 
+          0 15px 30px rgba(234, 88, 12, 0.1),
+          inset -4px -4px 10px rgba(234, 88, 12, 0.15),
+          inset 4px 4px 10px #ffffff;
+      }
+      .clay-purple {
+        background: #F3E8FF;
+        color: #581C87;
+        box-shadow: 
+          0 15px 30px rgba(168, 85, 247, 0.1),
+          inset -4px -4px 10px rgba(168, 85, 247, 0.15),
+          inset 4px 4px 10px #ffffff;
+      }
+      .clay-mint {
+        background: #D1FAE5;
+        color: #064E3B;
+        box-shadow: 
+          0 15px 30px rgba(16, 185, 129, 0.1),
+          inset -4px -4px 10px rgba(16, 185, 129, 0.15),
+          inset 4px 4px 10px #ffffff;
+      }
+
+      .icon-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        box-shadow: 
+          0 4px 8px rgba(0,0,0,0.04),
+          inset -2px -2px 4px rgba(0,0,0,0.05),
+          inset 2px 2px 4px rgba(255,255,255,0.8);
+      }
+
+      .card-text {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.2px;
+      }
+
+      /* Hero Text styling */
+      #hero-text {
+        position: absolute;
+        bottom: 140px;
+        width: 100%;
+        text-align: center;
+        font-family: 'Outfit', sans-serif;
+        font-size: 58px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        color: #2F2E2C;
+        z-index: 25;
+        text-shadow: 0 4px 12px rgba(139, 120, 90, 0.05);
+      }
+
+      .accent-blue {
+        color: #4F46E5;
+        position: relative;
+        display: inline-block;
+      }
+      .accent-blue::after {
+        content: '';
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background: rgba(79, 70, 229, 0.15);
+        border-radius: 4px;
+        z-index: -1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene2" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-bloom-1"></div>
+      <div class="bg-bloom-2"></div>
+      <div class="bg-grid"></div>
+
+      <!-- Outer dashed orbit line -->
+      <div style="position: absolute; left: 960px; top: 450px; transform: translate(-50%, -50%); z-index: 8;">
+        <div id="outer-ring"></div>
+      </div>
+
+      <!-- Core Element -->
+      <div class="core-wrapper">
+        <div id="central-core">
+          <!-- Soft clay-looking layered white SVG -->
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style="filter: drop-shadow(0 4px 8px rgba(99, 102, 241, 0.4));">
+            <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Orbiting Chips -->
+      <div id="orbit-wrapper" class="orbit-container">
+        <!-- 5 nodes positioned via absolute offset in JS -->
+        <div class="orbit-card clay-lavender" id="card-chat">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2375" strokeWidth="3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="card-text">Chat</span>
+        </div>
+
+        <div class="orbit-card clay-blue" id="card-browser">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" strokeWidth="3"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+          </div>
+          <span class="card-text">Browser</span>
+        </div>
+
+        <div class="orbit-card clay-peach" id="card-files">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C2D12" strokeWidth="3"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <span class="card-text">Files</span>
+        </div>
+
+        <div class="orbit-card clay-purple" id="card-workflows">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#581C87" strokeWidth="3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <span class="card-text">Workflows</span>
+        </div>
+
+        <div class="orbit-card clay-mint" id="card-devices">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#064E3B" strokeWidth="3"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <span class="card-text">Devices</span>
+        </div>
+      </div>
+
+      <!-- Cinematic hero subtitle -->
+      <div id="hero-text" aria-hidden="true">
+        One personal <span class="accent-blue">AI agent</span>.
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+
+      // Position orbit cards dynamically in circle of radius 320px
+      const radius = 320;
+      const cards = [
+        { id: "#card-chat", angle: 0 },
+        { id: "#card-browser", angle: (2 * Math.PI) / 5 },
+        { id: "#card-files", angle: (4 * Math.PI) / 5 },
+        { id: "#card-workflows", angle: (6 * Math.PI) / 5 },
+        { id: "#card-devices", angle: (8 * Math.PI) / 5 }
+      ];
+
+      cards.forEach(c => {
+        const x = radius * Math.cos(c.angle);
+        const y = radius * Math.sin(c.angle);
+        gsap.set(c.id, { x: x, y: y, xPercent: -50, yPercent: -50 });
+      });
+
+      // 1. Core Reveal
+      tl.fromTo("#central-core", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "back.out(1.7)" }, 0.2);
+      tl.fromTo("#outer-ring", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.4, ease: "power2.out" }, 0.5);
+
+      // 2. Snap orbit cards out from the center core
+      tl.from(".orbit-card", { scale: 0, opacity: 0, x: 0, y: 0, xPercent: -50, yPercent: -50, duration: 1.2, stagger: 0.12, ease: "back.out(1.3)" }, 0.8);
+
+      // 3. Orbit slow clockwise rotation
+      tl.to("#orbit-wrapper", { rotation: 50, duration: 6.0, ease: "power1.out" }, 0);
+      // Keep cards upright (counter-rotation)
+      tl.to(".orbit-card", { rotation: -50, duration: 6.0, ease: "power1.out" }, 0);
+
+      // 4. Hero text reveal
+      tl.fromTo("#hero-text", { y: 50, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" }, 1.6);
+
+      // 5. Parallax grid drift
+      tl.to(".bg-grid", { backgroundPosition: "40px -40px", duration: 6.0, ease: "none" }, 0);
+      tl.to(".bg-bloom-1", { x: -40, y: -40, duration: 6.0, ease: "power1.out" }, 0);
+      tl.to(".bg-bloom-2", { x: 40, y: 40, duration: 6.0, ease: "power1.out" }, 0);
+
+      // 6. Camera zoom and fade transition (ends scene and slides into Scene 3)
+      tl.to(".scene-container", { scale: 1.15, opacity: 0, duration: 1.0, ease: "power2.in" }, 5.0);
+
+      window.__timelines["scene2"] = tl;
+    </script>
+  </body>
+</html>

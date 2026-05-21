@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glow background */
+      .glow-spot {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 240, 255, 0.06) 0%, transparent 70%);
+        z-index: 2;
+        left: 660px;
+        top: 240px;
+        pointer-events: none;
+      }
+
+      /* Screen split */
+      .split-screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        z-index: 5;
+      }
+
+      .left-side {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-right: 50px;
+        transform-origin: center right;
+      }
+
+      .right-side {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-left: 50px;
+        transform-origin: center left;
+      }
+
+      /* Glowing divider */
+      .divider {
+        position: absolute;
+        left: 50%;
+        top: 15%;
+        width: 2px;
+        height: 70%;
+        background: linear-gradient(to bottom, transparent, #00f0ff, #bc00dd, transparent);
+        box-shadow: 0 0 15px #00f0ff;
+        z-index: 6;
+      }
+
+      /* Card styling */
+      .content-card {
+        width: 500px;
+        height: 380px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        backdrop-filter: blur(12px);
+        padding: 30px;
+        box-shadow: 0 10px 45px rgba(0,0,0,0.5);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .left-card {
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        box-shadow: 0 0 35px rgba(239, 68, 68, 0.05);
+      }
+
+      .right-card {
+        border: 1px solid rgba(0, 240, 255, 0.25);
+        box-shadow: 0 0 35px rgba(0, 240, 255, 0.08);
+      }
+
+      .card-header {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Terminal text block */
+      .terminal-feed {
+        background: rgba(4, 6, 10, 0.6);
+        border: 1px solid rgba(255,255,255,0.03);
+        border-radius: 12px;
+        padding: 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #ef4444;
+        height: 240px;
+        overflow: hidden;
+      }
+
+      /* High-tech dashboard mockup */
+      .dashboard-mock {
+        background: rgba(8, 12, 21, 0.6);
+        border: 1px solid rgba(255,255,255,0.03);
+        border-radius: 12px;
+        padding: 16px;
+        height: 240px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 8px;
+      }
+
+      .metric-val {
+        font-family: 'JetBrains Mono', monospace;
+        color: #39ff14;
+        font-weight: 700;
+      }
+
+      /* Status light */
+      .pulse-green {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #39ff14;
+        box-shadow: 0 0 8px #39ff14;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene5" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="glow-spot"></div>
+
+      <!-- Divider -->
+      <div class="divider" id="middle-line"></div>
+
+      <!-- Split Screen Layout -->
+      <div class="split-screen">
+        <!-- Left: Old way (Server management) -->
+        <div class="left-side" id="left-pane">
+          <div class="content-card left-card" id="left-item">
+            <div>
+              <div class="card-header" style="color: #ef4444;">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444;"></div>
+                MANUAL CONFIGURATION
+              </div>
+              <div class="terminal-feed">
+                <div>[23:14:02] SSH connecting... failed</div>
+                <div style="margin-top: 4px;">[23:14:08] Retrying SSH on port 22...</div>
+                <div style="margin-top: 4px; color: #f59e0b;">[Warning] Server load average 4.25</div>
+                <div style="margin-top: 4px; font-weight: bold;">[Error] No disk space left on device</div>
+                <div style="margin-top: 4px;">Connection closed by remote host.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: New way (Building on Ampere) -->
+        <div class="right-side" id="right-pane">
+          <div class="content-card right-card" id="right-item">
+            <div>
+              <div class="card-header" style="color: #00f0ff;">
+                <div class="pulse-green" id="beacon"></div>
+                AMPERE SERVERLESS
+              </div>
+              <div class="dashboard-mock">
+                <div class="metric-row">
+                  <span style="font-size: 13px; color: #94a3b8;">Instance Status</span>
+                  <span class="metric-val" style="color: #00f0ff;">RUNNING</span>
+                </div>
+                <div class="metric-row">
+                  <span style="font-size: 13px; color: #94a3b8;">CPU Usage</span>
+                  <span class="metric-val">12.5%</span>
+                </div>
+                <div class="metric-row" style="border: none;">
+                  <span style="font-size: 13px; color: #94a3b8;">Deployment Speed</span>
+                  <span class="metric-val" style="color: #df55ff;">60s LIMIT</span>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                  <div style="flex: 1; height: 35px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #00f0ff;">
+                    Active Console
+                  </div>
+                  <div style="flex: 1; height: 35px; background: rgba(57, 255, 20, 0.1); border: 1px solid rgba(57, 255, 20, 0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #39ff14;">
+                    Secure Gateway
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Initial State
+      tl.set("#left-item", { scale: 0.9, opacity: 0 }, 0);
+      tl.set("#right-item", { scale: 0.9, opacity: 0 }, 0);
+      tl.set("#middle-line", { scaleY: 0, opacity: 0 }, 0);
+
+      // 2. Entrance Animation
+      tl.to("#middle-line", { scaleY: 1, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.1);
+      tl.to("#left-item", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.3);
+      tl.to("#right-item", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.4);
+
+      // Live status pulse
+      tl.to("#beacon", { scale: 1.4, opacity: 0.4, repeat: Math.floor((3.0 - 0.4) / 0.45) - 1, yoyo: true, duration: 0.45 }, 0.4);
+
+      // 3. Glitch / Outro for Left Side at 1.8s
+      // Glitch 1
+      tl.to("#left-item", { x: -6, skewX: 2, opacity: 0.7, duration: 0.03, ease: "none" }, 1.80);
+      tl.to("#left-item", { x: 0, skewX: 0, opacity: 1, duration: 0.03, ease: "none" }, 1.83);
+      
+      // Glitch 2
+      tl.to("#left-item", { x: 6, skewX: -2, opacity: 0.7, duration: 0.03, ease: "none" }, 1.88);
+      tl.to("#left-item", { x: 0, skewX: 0, opacity: 1, duration: 0.03, ease: "none" }, 1.91);
+      
+      // Glitch 3
+      tl.to("#left-item", { x: -4, skewX: 1, opacity: 0.8, duration: 0.03, ease: "none" }, 1.96);
+      tl.to("#left-item", { x: 0, skewX: 0, opacity: 1, duration: 0.03, ease: "none" }, 1.99);
+      
+      // Left side implosion/fade
+      tl.to("#left-item", { x: -150, opacity: 0, scale: 0.8, duration: 0.6, ease: "power2.in" }, 2.1);
+      tl.to("#middle-line", { opacity: 0, scaleY: 0, duration: 0.5, ease: "power2.in" }, 2.1);
+
+      // Right side expands and centers
+      tl.to("#right-pane", { x: -240, duration: 0.8, ease: "power3.inOut" }, 2.1);
+      tl.to("#right-item", { scale: 1.05, boxShadow: "0 0 50px rgba(0, 240, 255, 0.15)", duration: 0.8, ease: "power3.inOut" }, 2.1);
+
+      // 4. Grid panning
+      tl.to(".bg-grid", { backgroundPosition: "30px 30px", duration: 3.0, ease: "none" }, 0);
+
+      // 5. Camera zoom out
+      tl.to(".scene-container", { scale: 1.12, opacity: 0, duration: 0.5, ease: "power2.in" }, 2.5);
+
+      window.__timelines["scene5"] = tl;
+    </script>
+  </body>
+</html>

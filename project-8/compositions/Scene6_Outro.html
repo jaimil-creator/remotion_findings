@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glow background */
+      .glow-spot {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(188, 0, 221, 0.08) 0%, transparent 70%);
+        z-index: 2;
+        left: 660px;
+        top: 240px;
+        pointer-events: none;
+      }
+
+      /* Branded panel */
+      .outro-panel {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        width: 800px;
+        height: 500px;
+        gap: 30px;
+      }
+
+      /* Logo drawing styles */
+      .logo-svg {
+        width: 120px;
+        height: 120px;
+        filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.5));
+      }
+
+      .logo-path {
+        fill: none;
+        stroke: #00f0ff;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 400;
+        stroke-dashoffset: 400;
+      }
+
+      .logo-fill {
+        fill: rgba(188, 0, 221, 0.15);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+
+      /* Outro Text */
+      .brand-title {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        color: #f8fafc;
+        text-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+        margin-top: 10px;
+      }
+
+      .highlight-cyan {
+        color: #00f0ff;
+        text-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+      }
+
+      /* Launch Console Button */
+      .console-btn {
+        background: transparent;
+        border: 1px solid rgba(0, 240, 255, 0.4);
+        border-radius: 50px;
+        padding: 16px 48px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: 1px;
+        color: #00f0ff;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .url-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        color: #cbd5e1;
+        letter-spacing: 0.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene6" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="glow-spot"></div>
+
+      <!-- Centered Outro Card -->
+      <div class="outro-panel">
+        <!-- Ampere Logo Mark -->
+        <svg class="logo-svg" viewBox="0 0 24 24">
+          <path class="logo-fill" d="M12 2L2 7l10 5 10-5-10-5Z" />
+          <path class="logo-path" id="logo-1" d="M12 2L2 7l10 5 10-5-10-5Z" />
+          <path class="logo-path" id="logo-2" d="M2 17l10 5 10-5" />
+          <path class="logo-path" id="logo-3" d="M2 12l10 5 10-5" />
+        </svg>
+
+        <h2 class="brand-title" id="title">
+          Build on <span class="highlight-cyan">Ampere</span>
+        </h2>
+
+        <button class="console-btn" id="outro-btn">
+          LAUNCH CONSOLE
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <div class="url-label" id="url">console.ampere.sh</div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Initial State
+      tl.set("#outro-btn", { scale: 0.9, opacity: 0 }, 0);
+      tl.set("#title", { y: 25, opacity: 0 }, 0);
+      tl.set("#url", { opacity: 0 }, 0);
+
+      // 2. SVG Logo drawing
+      tl.to("#logo-1", { strokeDashoffset: 0, duration: 0.8, ease: "power2.out" }, 0.1);
+      tl.to("#logo-2", { strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }, 0.3);
+      tl.to("#logo-3", { strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }, 0.4);
+      
+      // Fade in logo backing fill
+      tl.to(".logo-fill", { opacity: 1, duration: 0.4 }, 0.6);
+
+      // 3. Text & CTA Reveals
+      tl.to("#title", { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.5);
+      tl.to("#outro-btn", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.5)" }, 0.7);
+      tl.to("#url", { opacity: 1, duration: 0.5 }, 0.9);
+
+      // Slow pulse on CTA button
+      tl.to("#outro-btn", { boxShadow: "0 0 30px rgba(0, 240, 255, 0.3)", repeat: Math.floor((2.0 - 1.2) / 0.4) - 1, yoyo: true, duration: 0.4 }, 1.2);
+
+      // 4. Grid slow panning
+      tl.to(".bg-grid", { backgroundPosition: "20px 20px", duration: 2.0, ease: "none" }, 0);
+
+      window.__timelines["scene6"] = tl;
+    </script>
+  </body>
+</html>

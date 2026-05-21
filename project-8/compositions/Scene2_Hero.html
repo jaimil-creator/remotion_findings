@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glowing background lights */
+      .glow-spot {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, transparent 70%);
+        z-index: 2;
+        top: 290px;
+        left: 710px;
+        pointer-events: none;
+      }
+
+      /* Headline */
+      .headline-container {
+        position: absolute;
+        width: 100%;
+        top: 220px;
+        text-align: center;
+        z-index: 10;
+      }
+
+      .headline-text {
+        font-size: 76px;
+        font-weight: 800;
+        letter-spacing: -2px;
+        line-height: 1.1;
+        color: #f8fafc;
+        text-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+      }
+
+      .highlight-cyan {
+        color: #00f0ff;
+        text-shadow: 0 0 35px rgba(0, 240, 255, 0.7);
+      }
+
+      /* Glass panel in center */
+      .console-panel {
+        position: absolute;
+        left: 50%;
+        top: 520px;
+        transform: translateX(-50%);
+        width: 540px;
+        height: 280px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        border-radius: 24px;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 0 40px rgba(0, 240, 255, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.02);
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      /* Deploy Button */
+      .deploy-button {
+        background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(188, 0, 221, 0.15) 100%);
+        border: 1px solid rgba(0, 240, 255, 0.4);
+        border-radius: 50px;
+        padding: 16px 44px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 1px;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 8px rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Pulsing beacon */
+      .beacon {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #00f0ff;
+        box-shadow: 0 0 10px #00f0ff;
+      }
+
+      /* Ring loader */
+      .loader-svg {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        z-index: 4;
+      }
+
+      .loader-circle-bg {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.03);
+        stroke-width: 4;
+      }
+
+      .loader-circle-val {
+        fill: none;
+        stroke: #bc00dd;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 400;
+        stroke-dashoffset: 400;
+        box-shadow: 0 0 15px #bc00dd;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene2" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="glow-spot"></div>
+
+      <!-- Text Header -->
+      <div class="headline-container">
+        <h1 class="headline-text" id="header">
+          Deploy AI Agents<br>
+          <span class="highlight-cyan">in 60 Seconds.</span>
+        </h1>
+      </div>
+
+      <!-- Loader Ring behind console -->
+      <div style="position: absolute; left: 50%; top: 660px; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 600px; height: 350px;">
+        <svg class="loader-svg" viewBox="0 0 140 140">
+          <circle class="loader-circle-bg" cx="70" cy="70" r="60"/>
+          <circle class="loader-circle-val" id="progress-ring" cx="70" cy="70" r="60"/>
+        </svg>
+
+        <!-- Central Console card -->
+        <div class="console-panel" id="console">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #cbd5e1;">
+            INITIALIZING CORE INSTANCE...
+          </div>
+          <button class="deploy-button" id="btn">
+            <div class="beacon" id="beacon-dot"></div>
+            DEPLOYING AGENT
+          </button>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #00f0ff;" id="percent-label">
+            0% COMPLETE
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Reveal Elements
+      tl.fromTo("#header", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 0.1);
+      tl.fromTo("#console", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "back.out(1.5)" }, 0.3);
+      tl.fromTo(".loader-svg", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "power2.out" }, 0.3);
+
+      // 2. Animate Circular Progress loader (stroke-dashoffset from 400 to 0)
+      tl.to("#progress-ring", { strokeDashoffset: 0, duration: 1.6, ease: "power1.inOut" }, 0.6);
+      
+      // Animate percentage label from 0 to 100
+      const progressObj = { val: 0 };
+      tl.to(progressObj, {
+        val: 100,
+        duration: 1.6,
+        ease: "power1.inOut",
+        onUpdate: function() {
+          document.getElementById("percent-label").innerText = Math.round(progressObj.val) + "% COMPLETE";
+        }
+      }, 0.6);
+
+      // Button pulse glow during loading
+      tl.to("#btn", { boxShadow: "0 0 35px rgba(0, 240, 255, 0.4)", repeat: 3, yoyo: true, duration: 0.4 }, 0.6);
+      tl.to("#beacon-dot", { scale: 1.4, opacity: 0.5, repeat: Math.floor((3.0 - 0.6) / 0.3) - 1, yoyo: true, duration: 0.3 }, 0.6);
+
+      // 3. Grid movement opposite direction
+      tl.to(".bg-grid", { backgroundPosition: "-30px -30px", duration: 3.0, ease: "none" }, 0);
+
+      // 4. Zoom out camera transition at end
+      tl.to(".scene-container", { scale: 1.12, opacity: 0, duration: 0.5, ease: "power2.in" }, 2.5);
+
+      window.__timelines["scene2"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Ampere — Personal AI Agent Workspace</title>
+    <!-- Google Fonts: Outfit (headings) and Nunito (body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #FAF8F5; /* Warm off-white background */
+        font-family: 'Nunito', sans-serif;
+      }
+
+      /* Position subcompositions absolutely to prevent vertical stacking */
+      #root > .clip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+
+      /* Soft warm vignette for depth */
+      .shared-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 50%, rgba(139, 120, 90, 0.08) 100%);
+        z-index: 150;
+        pointer-events: none;
+      }
+
+      /* Film Grain Overlay for physical clay texture */
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+        z-index: 151;
+        pointer-events: none;
+      }
+
+      /* Captions Container */
+      .captions-container {
+        position: absolute;
+        inset: 0;
+        z-index: 200;
+        pointer-events: none;
+      }
+
+      .caption-box {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+
+      .caption-text {
+        margin-bottom: 70px;
+        pointer-events: none;
+      }
+
+      .caption-pill {
+        display: inline-block;
+        background: rgba(47, 46, 44, 0.95); /* Warm Charcoal */
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        border-radius: 9999px;
+        padding: 14px 36px;
+        box-shadow: 
+          0 16px 32px rgba(47, 46, 44, 0.15),
+          0 4px 8px rgba(0, 0, 0, 0.05);
+        color: #FAF8F5; /* Warm off-white text */
+        font-family: 'Outfit', sans-serif;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        text-align: center;
+        line-height: 1.4;
+      }
+
+      /* High contrast highlight colors */
+      .caption-highlight-blue {
+        color: #60A5FA; /* Electric blue highlight */
+        font-weight: 800;
+      }
+      .caption-highlight-green {
+        color: #34D399; /* Success green highlight */
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Root composition container -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="45"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Scene 1: Scattered Work (0s - 6s) -->
+      <div 
+        class="clip" 
+        id="scene1"
+        data-composition-id="scene1" 
+        data-composition-src="compositions/Scene1_Scattered.html" 
+        data-start="0" 
+        data-duration="6" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 2: Ampere Appears (6s - 12s) -->
+      <div 
+        class="clip" 
+        id="scene2"
+        data-composition-id="scene2" 
+        data-composition-src="compositions/Scene2_Appears.html" 
+        data-start="6" 
+        data-duration="6" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 3: Agent Workspace (12s - 22s) -->
+      <div 
+        class="clip" 
+        id="scene3"
+        data-composition-id="scene3" 
+        data-composition-src="compositions/Scene3_Workspace.html" 
+        data-start="12" 
+        data-duration="10" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 4: Automations (22s - 32s) -->
+      <div 
+        class="clip" 
+        id="scene4"
+        data-composition-id="scene4" 
+        data-composition-src="compositions/Scene4_Automation.html" 
+        data-start="22" 
+        data-duration="10" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 5: Proactive Memory (32s - 39s) -->
+      <div 
+        class="clip" 
+        id="scene5"
+        data-composition-id="scene5" 
+        data-composition-src="compositions/Scene5_Memory.html" 
+        data-start="32" 
+        data-duration="7" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Scene 6: Final CTA (39s - 45s) -->
+      <div 
+        class="clip" 
+        id="scene6"
+        data-composition-id="scene6" 
+        data-composition-src="compositions/Scene6_CTA.html" 
+        data-start="39" 
+        data-duration="6" 
+        data-track-index="0"
+        data-layout-allow-overflow="true"
+      ></div>
+
+      <!-- Shared overlays -->
+      <div class="shared-vignette"></div>
+      <div class="film-grain"></div>
+
+      <!-- Captions (Track 1) -->
+      <div class="captions-container">
+        <!-- Scene 1 -->
+        <div class="clip caption-box" id="caption-1" data-start="0.5" data-duration="4.5" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Your work is scattered everywhere.</div>
+          </div>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="clip caption-box" id="caption-2" data-start="6.5" data-duration="4.5" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Ampere <span class="caption-highlight-blue">brings it all</span> together.</div>
+          </div>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="clip caption-box" id="caption-3" data-start="12.5" data-duration="4.2" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Chat, browse, code, automate...</div>
+          </div>
+        </div>
+        <div class="clip caption-box" id="caption-4" data-start="17.0" data-duration="4.2" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">and coordinate everything from <span class="caption-highlight-blue">one place</span>.</div>
+          </div>
+        </div>
+
+        <!-- Scene 4 -->
+        <div class="clip caption-box" id="caption-5" data-start="22.5" data-duration="4.2" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Ampere turns instructions into <span class="caption-highlight-blue">workflows</span>.</div>
+          </div>
+        </div>
+        <div class="clip caption-box" id="caption-6" data-start="27.0" data-duration="4.2" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Stay in control with <span class="caption-highlight-green">human approval</span> gates.</div>
+          </div>
+        </div>
+
+        <!-- Scene 5 -->
+        <div class="clip caption-box" id="caption-7" data-start="32.5" data-duration="5.5" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">It remembers context and <span class="caption-highlight-blue">proactively assists</span> before you ask.</div>
+          </div>
+        </div>
+
+        <!-- Scene 6 -->
+        <div class="clip caption-box" id="caption-8" data-start="39.5" data-duration="4.5" data-track-index="1">
+          <div class="caption-text">
+            <div class="caption-pill">Build your personal AI agent with <span class="caption-highlight-blue">Ampere</span>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 1. Helper to split caption text into word spans dynamically
+      function prepareCaptions() {
+        document.querySelectorAll('.caption-pill').forEach(box => {
+          const html = box.innerHTML.trim();
+          const temp = document.createElement('div');
+          temp.innerHTML = html;
+          
+          const words = [];
+          temp.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const textWords = node.textContent.trim().split(/\s+/).filter(w => w);
+              textWords.forEach(w => {
+                words.push(`<span class="caption-word" style="display:inline-block; opacity:0; transform:translateY(12px);">${w}</span>`);
+              });
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              const className = node.className;
+              const textWords = node.textContent.trim().split(/\s+/).filter(w => w);
+              textWords.forEach(w => {
+                words.push(`<span class="${className} caption-word" style="display:inline-block; opacity:0; transform:translateY(12px);">${w}</span>`);
+              });
+            }
+          });
+          box.innerHTML = words.join(' ');
+        });
+      }
+
+      prepareCaptions();
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+
+      // Animate captions dynamically word-by-word
+      // Scene 1
+      tl.to("#caption-1 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 0.5);
+      tl.to("#caption-1 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 4.6);
+      tl.set("#caption-1 .caption-word", { opacity: 0 }, 5.0);
+
+      // Scene 2
+      tl.to("#caption-2 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 6.5);
+      tl.to("#caption-2 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 10.6);
+      tl.set("#caption-2 .caption-word", { opacity: 0 }, 11.0);
+
+      // Scene 3
+      tl.to("#caption-3 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 12.5);
+      tl.to("#caption-3 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 16.3);
+      tl.set("#caption-3 .caption-word", { opacity: 0 }, 16.7);
+
+      tl.to("#caption-4 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 17.0);
+      tl.to("#caption-4 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 20.8);
+      tl.set("#caption-4 .caption-word", { opacity: 0 }, 21.2);
+
+      // Scene 4
+      tl.to("#caption-5 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 22.5);
+      tl.to("#caption-5 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 26.3);
+      tl.set("#caption-5 .caption-word", { opacity: 0 }, 26.7);
+
+      tl.to("#caption-6 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 27.0);
+      tl.to("#caption-6 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 30.8);
+      tl.set("#caption-6 .caption-word", { opacity: 0 }, 31.2);
+
+      // Scene 5
+      tl.to("#caption-7 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 32.5);
+      tl.to("#caption-7 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 37.6);
+      tl.set("#caption-7 .caption-word", { opacity: 0 }, 38.0);
+
+      // Scene 6
+      tl.to("#caption-8 .caption-word", { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 39.5);
+      tl.to("#caption-8 .caption-word", { opacity: 0, y: -8, duration: 0.3, stagger: 0.04, ease: "power2.in", overwrite: "auto" }, 43.6);
+      tl.set("#caption-8 .caption-word", { opacity: 0 }, 44.0);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

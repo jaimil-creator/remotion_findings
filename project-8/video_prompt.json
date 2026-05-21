@@ -1,0 +1,25 @@
+{
+  "project": {
+    "name": "Ampere_OpenClaw_18_Second_DeepTech_Ad",
+    "format": "Remotion video prompt",
+    "goal": "Create a premium serverless agent motion typography ad for Ampere.sh showcasing OpenClaw integration using a glassmorphic cyberpunk aesthetic.",
+    "duration_seconds": 18,
+    "fps": 30,
+    "aspect_ratio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "brand_style": {
+    "site_reference": "https://www.ampere.sh/",
+    "must_match_site_ui": true,
+    "visual_direction": "Deep dark obsidian background (#080B11), glowing neon cyan (#00F0FF) and neon violet/magenta (#DF55FF) accents, translucent glassmorphic cards with thin cyan borders and blurred backdrop filters, monospace fonts for technical logs, sleek tech status indicator badges, clean spacing, and modern motion typography.",
+    "do_not_use": [
+      "random futuristic neon UI unrelated to Ampere",
+      "overly dark low-contrast text that violates WCAG AA",
+      "generic cyberpunk visuals with scanlines so heavy they block legibility",
+      "unpolished raw styling"
+    ]
+  }
+}

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Nunito', sans-serif;
+        color: #2F2E2C;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #FAF8F5; /* Warm off-white */
+        overflow: hidden;
+        display: block;
+      }
+
+      /* Warm light background blooms for 2.5D depth */
+      .bg-bloom-1 {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(233, 227, 255, 0.4) 0%, transparent 70%);
+        left: -100px;
+        top: -100px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .bg-bloom-2 {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(220, 238, 255, 0.4) 0%, transparent 70%);
+        right: -100px;
+        bottom: -100px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      
+      /* Subtle grid overlay */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(139, 120, 90, 0.03) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(139, 120, 90, 0.03) 2px, transparent 2px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 3;
+      }
+
+      /* Inflatable Clay Card Base */
+      .clay-card {
+        position: absolute;
+        border-radius: 28px;
+        border: 3px solid #ffffff;
+        padding: 24px;
+        box-shadow: 
+          0 20px 40px rgba(139, 120, 90, 0.1),
+          inset -8px -8px 16px rgba(120, 110, 90, 0.06),
+          inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+        z-index: 10;
+        transform-origin: center center;
+      }
+
+      /* Specific Card Colors */
+      .clay-lavender {
+        background: #E9E3FF;
+        border-color: #F5F3FF;
+        color: #3B2375;
+        box-shadow: 
+          0 20px 40px rgba(168, 85, 247, 0.08),
+          inset -8px -8px 16px rgba(168, 85, 247, 0.12),
+          inset 8px 8px 16px #ffffff;
+      }
+      .clay-blue {
+        background: #DCEEFF;
+        border-color: #F0F7FF;
+        color: #1E3A8A;
+        box-shadow: 
+          0 20px 40px rgba(59, 130, 246, 0.08),
+          inset -8px -8px 16px rgba(59, 130, 246, 0.12),
+          inset 8px 8px 16px #ffffff;
+      }
+      .clay-peach {
+        background: #FFEBE3;
+        border-color: #FFF5F2;
+        color: #7C2D12;
+        box-shadow: 
+          0 20px 40px rgba(234, 88, 12, 0.08),
+          inset -8px -8px 16px rgba(234, 88, 12, 0.12),
+          inset 8px 8px 16px #ffffff;
+      }
+      .clay-yellow {
+        background: #FEF9C3;
+        border-color: #FFFDF0;
+        color: #713F12;
+        box-shadow: 
+          0 20px 40px rgba(234, 179, 8, 0.08),
+          inset -8px -8px 16px rgba(234, 179, 8, 0.12),
+          inset 8px 8px 16px #ffffff;
+      }
+      .clay-mint {
+        background: #D1FAE5;
+        border-color: #F0FDF4;
+        color: #064E3B;
+        box-shadow: 
+          0 20px 40px rgba(16, 185, 129, 0.08),
+          inset -8px -8px 16px rgba(16, 185, 129, 0.12),
+          inset 8px 8px 16px #ffffff;
+      }
+      .clay-neutral {
+        background: #F1EFEA;
+        border-color: #FCFBF9;
+        color: #2F2E2C;
+        box-shadow: 
+          0 20px 40px rgba(139, 120, 90, 0.08),
+          inset -8px -8px 16px rgba(139, 120, 90, 0.1),
+          inset 8px 8px 16px #ffffff;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        border-bottom: 2px dashed rgba(47, 46, 44, 0.08);
+        padding-bottom: 10px;
+      }
+
+      .card-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        opacity: 0.85;
+      }
+
+      .card-body {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      /* Notification badges as wobbly inflated stickers */
+      .clay-badge {
+        position: absolute;
+        top: -12px;
+        right: -12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #B91C1C;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 800;
+        box-shadow: 
+          0 8px 16px rgba(239, 68, 68, 0.3),
+          inset -3px -3px 6px rgba(0, 0, 0, 0.2),
+          inset 3px 3px 6px rgba(255, 255, 255, 0.4);
+        z-index: 12;
+      }
+      .badge-3::after { content: '3'; }
+      .badge-1::after { content: '1'; }
+      .badge-alert::after { content: '!'; }
+
+      /* Positions */
+      #chat-card { width: 330px; height: 150px; left: 250px; top: 160px; }
+      #browser-card { width: 350px; height: 160px; left: 1320px; top: 150px; }
+      #files-card { width: 310px; height: 160px; left: 180px; top: 450px; }
+      #calendar-card { width: 330px; height: 160px; left: 1410px; top: 460px; }
+      #terminal-card { width: 340px; height: 160px; left: 260px; top: 740px; }
+      #reminders-card { width: 320px; height: 150px; left: 1330px; top: 750px; }
+
+      /* Inward flash helper */
+      #center-implosion-flash {
+        position: absolute;
+        left: 960px;
+        top: 540px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0%, #3B82F6 50%, transparent 100%);
+        box-shadow: 0 0 40px #3B82F6, 0 0 100px #6366F1;
+        opacity: 0;
+        z-index: 100;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene1" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-bloom-1"></div>
+      <div class="bg-bloom-2"></div>
+      <div class="bg-grid"></div>
+
+      <!-- App Tiles -->
+      <!-- Chat (Lavender) -->
+      <div id="chat-card" class="clay-card clay-lavender">
+        <div class="clay-badge badge-3" aria-label="3 notifications" role="img"></div>
+        <div class="card-header">
+          <span class="card-title">Slack</span>
+        </div>
+        <div class="card-body">
+          <p style="opacity: 0.6; font-size: 13px; margin-bottom: 2px;">Marketing Sync</p>
+          <p>Should we launch on ProductHunt tomorrow?</p>
+        </div>
+      </div>
+
+      <!-- Browser (Blue) -->
+      <div id="browser-card" class="clay-card clay-blue">
+        <div class="card-header">
+          <span class="card-title">Browser</span>
+        </div>
+        <div class="card-body">
+          <p style="opacity: 0.6; font-size: 13px; margin-bottom: 2px;">Stripe Dashboard</p>
+          <p>Pending Webhook validation...</p>
+        </div>
+      </div>
+
+      <!-- Files (Peach) -->
+      <div id="files-card" class="clay-card clay-peach">
+        <div class="clay-badge badge-1" aria-label="1 notification" role="img"></div>
+        <div class="card-header">
+          <span class="card-title">Files</span>
+        </div>
+        <div class="card-body">
+          <p style="opacity: 0.6; font-size: 13px; margin-bottom: 2px;">Assets / Raw</p>
+          <p>pitch_deck_v4_final.pdf</p>
+        </div>
+      </div>
+
+      <!-- Calendar (Yellow) -->
+      <div id="calendar-card" class="clay-card clay-yellow">
+        <div class="card-header">
+          <span class="card-title">Calendar</span>
+        </div>
+        <div class="card-body">
+          <p style="opacity: 0.6; font-size: 13px; margin-bottom: 2px;">Next Meeting</p>
+          <p style="font-weight: 800;">Q3 Pitch Prep (Overdue)</p>
+        </div>
+      </div>
+
+      <!-- Terminal (Neutral) -->
+      <div id="terminal-card" class="clay-card clay-neutral">
+        <div class="clay-badge badge-alert" aria-label="alert" role="img"></div>
+        <div class="card-header">
+          <span class="card-title">Terminal</span>
+        </div>
+        <div class="card-body">
+          <p style="font-family: monospace; font-size: 14px; color: #B91C1C; font-weight: 800;">Error: Connection timeout</p>
+          <p style="font-family: monospace; font-size: 13px; opacity: 0.7;">Process exited with code 1</p>
+        </div>
+      </div>
+
+      <!-- Reminders (Mint) -->
+      <div id="reminders-card" class="clay-card clay-mint">
+        <div class="card-header">
+          <span class="card-title">Reminders</span>
+        </div>
+        <div class="card-body">
+          <p style="opacity: 0.6; font-size: 13px; margin-bottom: 2px;">Important task</p>
+          <p>Fix critical staging bug</p>
+        </div>
+      </div>
+
+      <!-- Center compression point -->
+      <div id="center-implosion-flash"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      
+
+
+      gsap.set("#center-implosion-flash", { xPercent: -50, yPercent: -50, scale: 0 });
+
+      // 1. Slow background parallax drift
+      tl.to(".bg-grid", { backgroundPosition: "40px 40px", duration: 6.0, ease: "none" }, 0);
+      tl.to(".bg-bloom-1", { x: 50, y: 30, duration: 6.0, ease: "power1.out" }, 0);
+      tl.to(".bg-bloom-2", { x: -50, y: -30, duration: 6.0, ease: "power1.out" }, 0);
+
+      // 2. Slow wobbly Zero-G drift of individual cards
+      tl.to("#chat-card", { x: 30, y: -25, duration: 4.8, ease: "power1.out" }, 0);
+      tl.to("#browser-card", { x: -25, y: 35, duration: 4.9, ease: "power1.out" }, 0);
+      tl.to("#files-card", { x: 35, y: 20, duration: 4.85, ease: "power1.out" }, 0);
+      tl.to("#calendar-card", { x: -35, y: -30, duration: 4.95, ease: "power1.out" }, 0);
+      tl.to("#terminal-card", { x: 25, y: -15, duration: 5.0, ease: "power1.out" }, 0);
+      tl.to("#reminders-card", { x: -20, y: 25, duration: 5.0, ease: "power1.out" }, 0);
+
+      // 3. Wiggle wobble - small continuous rotation changes for clay playfulness
+      const wiggleCards = ["#chat-card", "#browser-card", "#files-card", "#calendar-card", "#terminal-card", "#reminders-card"];
+      wiggleCards.forEach((c, idx) => {
+        // Subtle offset wobble
+        tl.to(c, { rotation: (idx % 2 === 0 ? "+=2" : "-=2"), scale: 1.02, duration: 1.2, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      });
+
+      // 4. Pop notification badges
+      tl.from(".clay-badge", { scale: 0, opacity: 0, duration: 0.6, stagger: 0.15, ease: "back.out(1.6)" }, 0.5);
+
+      // 5. Implosion toward center (starting at 4.8s, ending at 6.0s)
+      const cx = 960;
+      const cy = 540;
+
+      // Cards fly toward center with back.in (pulling back slightly then snapping)
+      tl.to("#chat-card", { left: cx - 165, top: cy - 75, scale: 0, opacity: 0, rotation: 35, duration: 0.9, ease: "back.in(1.3)" }, 4.8);
+      tl.to("#browser-card", { left: cx - 175, top: cy - 80, scale: 0, opacity: 0, rotation: -30, duration: 0.9, ease: "back.in(1.3)" }, 4.9);
+      tl.to("#files-card", { left: cx - 155, top: cy - 80, scale: 0, opacity: 0, rotation: 25, duration: 0.9, ease: "back.in(1.3)" }, 4.85);
+      tl.to("#calendar-card", { left: cx - 165, top: cy - 80, scale: 0, opacity: 0, rotation: -25, duration: 0.9, ease: "back.in(1.3)" }, 4.95);
+      tl.to("#terminal-card", { left: cx - 170, top: cy - 80, scale: 0, opacity: 0, rotation: 30, duration: 0.9, ease: "back.in(1.3)" }, 5.0);
+      tl.to("#reminders-card", { left: cx - 160, top: cy - 75, scale: 0, opacity: 0, rotation: -20, duration: 0.9, ease: "back.in(1.3)" }, 5.05);
+
+      // 6. Center Flash Burst
+      tl.to("#center-implosion-flash", { scale: 180, opacity: 1, duration: 0.2, ease: "power2.out" }, 5.6);
+      tl.to("#center-implosion-flash", { opacity: 0, duration: 0.3, ease: "power2.in" }, 5.8);
+      tl.set(".scene-container", { visibility: "hidden" }, 6.0);
+
+      window.__timelines["scene1"] = tl;
+    </script>
+  </body>
+</html>

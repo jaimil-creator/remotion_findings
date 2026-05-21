@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+      }
+      
+      /* Grid Backdrop */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glowing Glassmorphic Cards */
+      .glass-card {
+        position: absolute;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(0, 240, 255, 0.15);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        padding: 24px;
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.05), inset 0 0 12px rgba(255, 255, 255, 0.03);
+        z-index: 5;
+        transform-origin: center center;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+        padding-bottom: 10px;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+
+      .card-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+
+      .card-body {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        color: #e2e8f0;
+        line-height: 1.6;
+      }
+
+      /* Specific Cards */
+      #error-card-1 {
+        width: 380px;
+        height: 170px;
+        left: 180px;
+        top: 200px;
+        border-left: 3px solid #ef4444;
+      }
+
+      #error-card-2 {
+        width: 440px;
+        height: 220px;
+        left: 1300px;
+        top: 220px;
+        border-left: 3px solid #f59e0b;
+      }
+
+      #error-card-3 {
+        width: 400px;
+        height: 180px;
+        left: 240px;
+        top: 680px;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+
+      /* Floating lights */
+      .neon-glow {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(188, 0, 221, 0.08) 0%, transparent 70%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #glow-violet {
+        left: 100px;
+        top: 100px;
+      }
+
+      #glow-cyan {
+        right: 150px;
+        bottom: 100px;
+        background: radial-gradient(circle, rgba(0, 240, 255, 0.06) 0%, transparent 70%);
+      }
+
+      /* Central glowing core for implosion target */
+      #glowing-core {
+        position: absolute;
+        left: 930px;
+        top: 510px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #00f0ff 45%, transparent 100%);
+        box-shadow: 0 0 35px #00f0ff, 0 0 70px #bc00dd;
+        z-index: 10;
+        opacity: 0;
+      }
+
+      /* Big Kinetic Typography */
+      .main-headline {
+        position: absolute;
+        width: 100%;
+        top: 45%;
+        left: 0;
+        text-align: center;
+        font-size: 80px;
+        font-weight: 800;
+        letter-spacing: -2px;
+        color: #f8fafc;
+        z-index: 8;
+        transform-origin: center center;
+        text-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+      }
+
+      .accent-neon {
+        color: #00f0ff;
+        text-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene1" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="neon-glow" id="glow-violet"></div>
+      <div class="glow-spot" id="glow-cyan"></div>
+
+      <!-- Main Headline -->
+      <h1 class="main-headline" id="headline">
+        Still deploying servers... <span class="accent-neon">manually?</span>
+      </h1>
+
+      <!-- Floating error cards -->
+      <div id="error-card-1" class="glass-card">
+        <div class="card-header">
+          <div class="status-dot"></div>
+          <span class="card-title">deploy_service.sh</span>
+        </div>
+        <div class="card-body">
+          <div style="color: #ef4444;">[FATAL] Server connection timeout</div>
+          <div style="color: #cbd5e1; margin-top: 4px;">Retry 3 of 5 failed...</div>
+        </div>
+      </div>
+
+      <div id="error-card-2" class="glass-card">
+        <div class="card-header">
+          <div class="status-dot" style="background: #f59e0b; box-shadow: 0 0 8px #f59e0b;"></div>
+          <span class="card-title">kubernetes/deployment.yaml</span>
+        </div>
+        <div class="card-body">
+          <div style="color: #e2e8f0;"><span style="color: #df55ff;">replicas:</span> 3</div>
+          <div style="color: #ef4444; margin-top: 4px;">[Warning] BackOff: Back-off restarting failed container</div>
+        </div>
+      </div>
+
+      <div id="error-card-3" class="glass-card">
+        <div class="card-header">
+          <div class="status-dot"></div>
+          <span class="card-title">bash • logs</span>
+        </div>
+        <div class="card-body">
+          <div style="color: #cbd5e1;">$ terraform apply</div>
+          <div style="color: #ef4444;">Error: Instance failed to cluster</div>
+        </div>
+      </div>
+
+      <!-- Compression Point -->
+      <div id="glowing-core"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Slow background drift
+      tl.to(".bg-grid", { backgroundPosition: "30px 30px", duration: 3.0, ease: "none" }, 0);
+      tl.to("#glow-violet", { x: 30, y: -20, duration: 3.0, ease: "power1.out" }, 0);
+      tl.to("#glow-cyan", { x: -30, y: 20, duration: 3.0, ease: "power1.out" }, 0);
+
+      // 2. Slow ambient floating of cards
+      tl.to("#error-card-1", { x: 25, y: -15, rotation: 1.5, duration: 3.0, ease: "power1.out" }, 0);
+      tl.to("#error-card-2", { x: -20, y: 25, rotation: -1.0, duration: 3.0, ease: "power1.out" }, 0);
+      tl.to("#error-card-3", { x: 20, y: 15, rotation: 2.0, duration: 3.0, ease: "power1.out" }, 0);
+
+      // 3. Glitch jitter at 1.0s to 1.8s
+      const jitters = [1.1, 1.15, 1.5, 1.55];
+      jitters.forEach(t => {
+        tl.to(".glass-card", { x: "+=3", y: "-=3", skewX: 1, opacity: 0.88, duration: 0.04, ease: "none", overwrite: "auto" }, t);
+        tl.to(".glass-card", { x: "-=3", y: "+=3", skewX: 0, opacity: 1, duration: 0.04, ease: "none", overwrite: "auto" }, t + 0.04);
+      });
+
+      // 4. Headline entry scale and subtle glow pulse
+      tl.fromTo("#headline", { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power2.out" }, 0.2);
+
+      // 5. Inward Implosion/Collapse to center (starts at 2.2s, ends by 2.9s)
+      const cx = 960;
+      const cy = 540;
+      tl.to("#error-card-1", { left: cx - 190, top: cy - 85, scale: 0, opacity: 0, rotation: 40, duration: 0.6, ease: "back.in(1.2)", overwrite: "auto" }, 2.2);
+      tl.to("#error-card-2", { left: cx - 220, top: cy - 110, scale: 0, opacity: 0, rotation: -30, duration: 0.6, ease: "back.in(1.2)", overwrite: "auto" }, 2.25);
+      tl.to("#error-card-3", { left: cx - 200, top: cy - 90, scale: 0, opacity: 0, rotation: 25, duration: 0.6, ease: "back.in(1.2)", overwrite: "auto" }, 2.3);
+      tl.to("#headline", { scale: 0, opacity: 0, y: -40, duration: 0.6, ease: "back.in(1.2)", overwrite: "auto" }, 2.2);
+
+      // 6. Reveal/collapse central core
+      tl.set("#glowing-core", { scale: 0, opacity: 0 }, 0);
+      tl.to("#glowing-core", { scale: 1.5, opacity: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" }, 2.5);
+      tl.to("#glowing-core", { scale: 0, opacity: 0, duration: 0.3, ease: "power2.in", overwrite: "auto" }, 2.75);
+
+      window.__timelines["scene1"] = tl;
+    </script>
+  </body>
+</html>

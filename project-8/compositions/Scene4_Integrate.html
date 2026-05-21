@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glow background */
+      .glow-spot {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(188, 0, 221, 0.07) 0%, transparent 70%);
+        z-index: 2;
+        left: 660px;
+        top: 240px;
+        pointer-events: none;
+      }
+
+      /* Integration Layout */
+      .nodes-container {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+      }
+
+      /* Center Agent Core */
+      .agent-core-wrapper {
+        position: absolute;
+        left: 960px;
+        top: 540px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+      }
+
+      #agent-core {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #bc00dd 40%, #00f0ff 70%, transparent 100%);
+        box-shadow: 
+          0 0 35px rgba(0, 240, 255, 0.5), 
+          0 0 70px rgba(188, 0, 221, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: center center;
+      }
+
+      /* Outer circular border */
+      .outer-orbit-ring {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        border: 2px dashed rgba(0, 240, 255, 0.2);
+        border-radius: 50%;
+        z-index: 8;
+      }
+
+      /* App Nodes */
+      .app-node {
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        border-radius: 50%;
+        backdrop-filter: blur(12px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.05), inset 0 0 10px rgba(255, 255, 255, 0.02);
+        z-index: 12;
+      }
+
+      .icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.05);
+      }
+
+      .node-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+
+      /* SVG Lasers */
+      .laser-svg {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 7;
+        pointer-events: none;
+      }
+
+      .laser-line {
+        fill: none;
+        stroke-linecap: round;
+        stroke-dasharray: 500;
+        stroke-dashoffset: 500;
+        filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.6));
+      }
+
+      /* Shockwave ripple */
+      .shockwave {
+        position: absolute;
+        left: 960px;
+        top: 540px;
+        transform: translate(-50%, -50%) scale(0);
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        border: 3px solid #00f0ff;
+        box-shadow: 0 0 25px #00f0ff;
+        opacity: 0;
+        z-index: 9;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene4" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="glow-spot"></div>
+
+      <!-- Connecting SVG Lasers -->
+      <svg class="laser-svg" viewBox="0 0 1920 1080">
+        <!-- Lines from App Nodes to Center Core (960, 540) -->
+        <path class="laser-line" id="line-gmail" stroke="#00f0ff" stroke-width="3" d="M 450 300 L 960 540" />
+        <path class="laser-line" id="line-slack" stroke="#bc00dd" stroke-width="3" d="M 1470 300 L 960 540" />
+        <path class="laser-line" id="line-github" stroke="#00f0ff" stroke-width="3" d="M 450 780 L 960 540" />
+        <path class="laser-line" id="line-telegram" stroke="#bc00dd" stroke-width="3" d="M 1470 780 L 960 540" />
+      </svg>
+
+      <!-- Shockwave ripples -->
+      <div class="shockwave" id="wave-1"></div>
+      <div class="shockwave" id="wave-2"></div>
+
+      <!-- Center Node -->
+      <div class="agent-core-wrapper">
+        <div id="agent-core">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="outer-orbit-ring" id="ring"></div>
+      </div>
+
+      <!-- App Nodes -->
+      <div class="nodes-container">
+        <!-- Top Left: Gmail -->
+        <div class="app-node" id="node-gmail" style="left: 370px; top: 220px;">
+          <div class="icon-box" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <span class="node-label">Gmail</span>
+        </div>
+
+        <!-- Top Right: Slack -->
+        <div class="app-node" id="node-slack" style="left: 1390px; top: 220px;">
+          <div class="icon-box" style="background: rgba(236, 72, 153, 0.15); border: 1px solid rgba(236, 72, 153, 0.3);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5"><rect width="8" height="8" x="3" y="3" rx="1"/><rect width="8" height="8" x="13" y="3" rx="1"/><rect width="8" height="8" x="3" y="13" rx="1"/><rect width="8" height="8" x="13" y="13" rx="1"/></svg>
+          </div>
+          <span class="node-label">Slack</span>
+        </div>
+
+        <!-- Bottom Left: GitHub -->
+        <div class="app-node" id="node-github" style="left: 370px; top: 700px;">
+          <div class="icon-box" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </div>
+          <span class="node-label">GitHub</span>
+        </div>
+
+        <!-- Bottom Right: Telegram -->
+        <div class="app-node" id="node-telegram" style="left: 1390px; top: 700px;">
+          <div class="icon-box" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+          <span class="node-label">Telegram</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Reveal Core Node and Outer Ring
+      tl.fromTo("#agent-core", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "back.out(1.5)" }, 0.1);
+      tl.fromTo("#ring", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0.3);
+      tl.to("#ring", { rotation: 360, duration: 10.0, ease: "none" }, 0);
+
+      // 2. Fly in App Nodes from edges
+      tl.fromTo("#node-gmail", { x: -200, opacity: 0, scale: 0.8 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.4);
+      tl.fromTo("#node-slack", { x: 200, opacity: 0, scale: 0.8 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.5);
+      tl.fromTo("#node-github", { x: -200, opacity: 0, scale: 0.8 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.6);
+      tl.fromTo("#node-telegram", { x: 200, opacity: 0, scale: 0.8 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.7);
+
+      // 3. Connect lines (draw-in) staggered
+      tl.to("#line-gmail", { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" }, 0.9);
+      tl.to("#line-slack", { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" }, 1.2);
+      tl.to("#line-github", { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" }, 1.5);
+      tl.to("#line-telegram", { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" }, 1.8);
+
+      // 4. Trigger shockwaves when lines complete
+      tl.to("#wave-1", { scale: 3.5, opacity: 0.8, duration: 0.5, ease: "power2.out" }, 1.7);
+      tl.to("#wave-1", { opacity: 0, duration: 0.3, ease: "power2.in", overwrite: "auto" }, 2.0);
+
+      tl.to("#wave-2", { scale: 3.5, opacity: 0.8, duration: 0.5, ease: "power2.out" }, 2.6);
+      tl.to("#wave-2", { opacity: 0, duration: 0.3, ease: "power2.in", overwrite: "auto" }, 2.9);
+
+      // Core node pulse response
+      tl.to("#agent-core", { scale: 1.2, duration: 0.2, yoyo: true, repeat: 1 }, 1.7);
+      tl.to("#agent-core", { scale: 1.25, duration: 0.2, yoyo: true, repeat: 1 }, 2.6);
+
+      // 5. Grid panning
+      tl.to(".bg-grid", { backgroundPosition: "-30px 30px", duration: 4.0, ease: "none" }, 0);
+
+      // 6. Camera zoom out
+      tl.to(".scene-container", { scale: 1.12, opacity: 0, duration: 0.5, ease: "power2.in" }, 3.5);
+
+      window.__timelines["scene4"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Space Grotesk', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #080b11;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Glow background */
+      .glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, transparent 70%);
+        z-index: 2;
+        left: 660px;
+        top: 240px;
+        pointer-events: none;
+      }
+
+      /* Glassmorphic status panel */
+      .status-panel {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 720px;
+        height: 440px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        border-radius: 24px;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 0 50px rgba(0, 240, 255, 0.05), inset 0 0 20px rgba(255, 255, 255, 0.02);
+        z-index: 5;
+        padding: 30px;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+      }
+
+      .agent-identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .agent-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #00f0ff 0%, #bc00dd 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+      }
+
+      .agent-name {
+        font-weight: 700;
+        font-size: 18px;
+        color: #f1f5f9;
+      }
+
+      .uptime-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(57, 255, 20, 0.08);
+        border: 1px solid rgba(57, 255, 20, 0.3);
+        border-radius: 30px;
+        padding: 6px 14px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: #39ff14;
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.1);
+      }
+
+      .pulsar {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #39ff14;
+        box-shadow: 0 0 8px #39ff14;
+      }
+
+      /* Inner layout split */
+      .panel-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        height: calc(100% - 80px);
+      }
+
+      .chart-box {
+        background: rgba(8, 12, 21, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .console-box {
+        background: rgba(4, 6, 10, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        border-radius: 16px;
+        padding: 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #cbd5e1;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .log-line {
+        margin-bottom: 8px;
+        white-space: nowrap;
+      }
+
+      .log-success {
+        color: #39ff14;
+      }
+
+      .log-accent {
+        color: #00f0ff;
+      }
+
+      /* SVG Uptime Graph */
+      .graph-svg {
+        width: 100%;
+        height: 120px;
+        margin-top: 10px;
+      }
+
+      .graph-path {
+        fill: none;
+        stroke: #00f0ff;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 600;
+        stroke-dashoffset: 600;
+        filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene3" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="glow"></div>
+
+      <!-- Main Status Panel -->
+      <div class="status-panel" id="panel">
+        <div class="panel-header">
+          <div class="agent-identity">
+            <div class="agent-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="agent-name">OpenClaw Agent #093</span>
+          </div>
+          <div class="uptime-badge">
+            <div class="pulsar" id="pulse-node"></div>
+            ONLINE • 99.9% UPTIME
+          </div>
+        </div>
+
+        <div class="panel-content">
+          <!-- Left box: Live Performance Wave -->
+          <div class="chart-box" id="left-box">
+            <div>
+              <p style="font-size: 13px; color: #94a3b8; font-weight: 500;">LIVE UPTIME MONITOR</p>
+              <p style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: #00f0ff; margin-top: 4px;">100% OPERATIONAL</p>
+            </div>
+            <svg class="graph-svg" viewBox="0 0 300 120">
+              <path class="graph-path" id="graph" d="M 10 90 Q 50 20 90 80 T 170 50 T 250 80 L 290 30" />
+            </svg>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; font-family: 'JetBrains Mono', monospace;">
+              <span>60s ago</span>
+              <span>Active now</span>
+            </div>
+          </div>
+
+          <!-- Right box: Agent Active Output Logs -->
+          <div class="console-box" id="right-box">
+            <div style="position: absolute; inset: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;" id="logs-container">
+              <div class="log-line">$ openclaw start --daemon</div>
+              <div class="log-line log-success">[OK] Daemon initialized on port 8080</div>
+              <div class="log-line log-accent">&gt; checking incoming notifications...</div>
+              <div class="log-line">&gt; parsed 4 new webhook requests</div>
+              <div class="log-line log-success">[OK] sync complete with GitHub remote</div>
+              <div class="log-line log-accent">&gt; Agent idle. Listening...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Panel Reveal
+      tl.fromTo("#panel", { yPercent: 40, opacity: 0 }, { yPercent: 0, y: -270, opacity: 1, duration: 1.0, ease: "back.out(1.2)" }, 0.1);
+      tl.fromTo("#left-box", { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6 }, 0.4);
+      tl.fromTo("#right-box", { scale: 0.95, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6 }, 0.5);
+
+      // 2. Status Light Pulsing
+      tl.to("#pulse-node", { scale: 1.4, opacity: 0.4, repeat: Math.floor((3.0 - 0.4) / 0.4) - 1, yoyo: true, duration: 0.4 }, 0.4);
+
+      // 3. SVG Graph wave draw-in (strokeDashoffset 600 to 0)
+      tl.to("#graph", { strokeDashoffset: 0, duration: 1.5, ease: "power2.out" }, 0.6);
+
+      // 4. Logs scrolling effect (simulate lines appearing one by one)
+      const logLines = document.querySelectorAll("#logs-container > div");
+      tl.set(logLines, { opacity: 0, y: 10 }, 0);
+      logLines.forEach((line, i) => {
+        tl.to(line, { opacity: 1, y: 0, duration: 0.3, ease: "power1.out" }, 0.6 + (i * 0.25));
+      });
+
+      // 5. Grid panning
+      tl.to(".bg-grid", { backgroundPosition: "30px -30px", duration: 3.0, ease: "none" }, 0);
+
+      // 6. Camera zoom out
+      tl.to(".scene-container", { scale: 1.12, opacity: 0, duration: 0.5, ease: "power2.in" }, 2.5);
+
+      window.__timelines["scene3"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Nunito', sans-serif;
+        color: #2F2E2C;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #FAF8F5;
+        overflow: hidden;
+        transform-origin: center center;
+        display: block;
+      }
+
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(139, 120, 90, 0.03) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(139, 120, 90, 0.03) 2px, transparent 2px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 3;
+      }
+
+      /* SVG Noodle Connections layer */
+      .noodle-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      /* Noodle path designs */
+      .noodle-shadow {
+        stroke: rgba(139, 120, 90, 0.12);
+        stroke-width: 18;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .noodle-base {
+        stroke: #ffffff;
+        stroke-width: 10;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .noodle-bead {
+        stroke: #6366F1; /* Indigo bead */
+        stroke-width: 6;
+        stroke-linecap: round;
+        fill: none;
+        stroke-dasharray: 20 500;
+        stroke-dashoffset: 0;
+        filter: drop-shadow(0 0 6px rgba(99, 102, 241, 0.8));
+      }
+
+      /* Node Card styling */
+      .node-card {
+        position: absolute;
+        width: 190px;
+        height: 110px;
+        border-radius: 24px;
+        border: 2px solid #ffffff;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 10;
+        transform-origin: center center;
+        box-shadow: 
+          0 16px 32px rgba(139, 120, 90, 0.08),
+          inset -4px -4px 8px rgba(120, 110, 90, 0.05),
+          inset 4px 4px 8px rgba(255,255,255,0.9);
+      }
+
+      .node-icon-wrapper {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 
+          0 4px 8px rgba(0,0,0,0.03),
+          inset -2px -2px 4px rgba(0,0,0,0.05),
+          inset 2px 2px 4px #ffffff;
+      }
+
+      .node-text-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .node-label {
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .node-status {
+        font-size: 11px;
+        font-weight: 700;
+        opacity: 0.6;
+        text-transform: uppercase;
+      }
+
+      /* Node Colors */
+      .clay-lavender { background: #E9E3FF; color: #3B2375; }
+      .clay-blue { background: #DCEEFF; color: #1E3A8A; }
+      .clay-peach { background: #FFEBE3; color: #7C2D12; }
+      .clay-mint { background: #D1FAE5; color: #064E3B; }
+      .clay-yellow { background: #FEF9C3; color: #713F12; }
+
+      /* Human Approval Gate styling */
+      .approval-gate {
+        position: absolute;
+        width: 250px;
+        height: 180px;
+        background: #FEF9C3; /* Golden clay */
+        border: 3px solid #ffffff;
+        border-radius: 28px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 12;
+        transform-origin: center center;
+        box-shadow: 
+          0 20px 40px rgba(234, 179, 8, 0.15),
+          inset -6px -6px 12px rgba(234, 179, 8, 0.2),
+          inset 6px 6px 12px rgba(255, 255, 255, 0.9);
+      }
+
+      .gate-header {
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: #713F12;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 2px dashed rgba(113, 63, 18, 0.1);
+        padding-bottom: 8px;
+      }
+
+      .gate-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .btn-approve {
+        flex: 1;
+        background: #047857;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 12px;
+        padding: 10px 0;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+        box-shadow: 
+          0 6px 12px rgba(5, 150, 105, 0.2),
+          inset -3px -3px 6px rgba(0,0,0,0.1),
+          inset 3px 3px 6px rgba(255,255,255,0.4);
+        transform-origin: center center;
+      }
+
+      #approve-btn::after {
+        content: "Approve";
+      }
+
+      .btn-reject {
+        width: 80px;
+        background: #F1EFEA;
+        color: #2F2E2C;
+        border: 2px solid #ffffff;
+        border-radius: 12px;
+        padding: 10px 0;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+        box-shadow: 
+          0 6px 12px rgba(0, 0, 0, 0.04),
+          inset -3px -3px 6px rgba(120, 110, 90, 0.05),
+          inset 3px 3px 6px #ffffff;
+      }
+
+      /* Specific positions */
+      #node-read { left: 180px; top: 485px; }
+      #node-research { left: 530px; top: 485px; }
+      #gate-approval { left: 885px; top: 450px; }
+      #node-create { left: 1280px; top: 485px; }
+      #node-send { left: 1610px; top: 380px; }
+      #node-schedule { left: 1610px; top: 580px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene4" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-grid"></div>
+
+      <!-- Connections layer -->
+      <svg class="noodle-layer" width="1920" height="1080">
+        <!-- 1. Read -> Research -->
+        <path class="noodle-shadow" d="M 370 540 L 530 540" />
+        <path class="noodle-base" d="M 370 540 L 530 540" />
+        <path class="noodle-bead" id="bead-1" d="M 370 540 L 530 540" />
+
+        <!-- 2. Research -> Approval -->
+        <path class="noodle-shadow" d="M 720 540 L 885 540" />
+        <path class="noodle-base" d="M 720 540 L 885 540" />
+        <path class="noodle-bead" id="bead-2" d="M 720 540 L 885 540" />
+
+        <!-- 3. Approval -> Create -->
+        <path class="noodle-shadow" d="M 1135 540 L 1280 540" />
+        <path class="noodle-base" d="M 1135 540 L 1280 540" />
+        <path class="noodle-bead" id="bead-3" d="M 1135 540 L 1280 540" />
+
+        <!-- 4. Create -> Send (Upper Curve) -->
+        <path class="noodle-shadow" d="M 1470 540 C 1530 540, 1550 435, 1610 435" />
+        <path class="noodle-base" d="M 1470 540 C 1530 540, 1550 435, 1610 435" />
+        <path class="noodle-bead" id="bead-4" d="M 1470 540 C 1530 540, 1550 435, 1610 435" />
+
+        <!-- 5. Create -> Schedule (Lower Curve) -->
+        <path class="noodle-shadow" d="M 1470 540 C 1530 540, 1550 635, 1610 635" />
+        <path class="noodle-base" d="M 1470 540 C 1530 540, 1550 635, 1610 635" />
+        <path class="noodle-bead" id="bead-5" d="M 1470 540 C 1530 540, 1550 635, 1610 635" />
+      </svg>
+
+      <!-- Workflow Nodes -->
+      <!-- Read (Lavender) -->
+      <div id="node-read" class="node-card clay-lavender">
+        <div class="node-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2375" strokeWidth="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5v-15A2.5 2.5 0 0 1 6.5 2M20 2v20"/></svg>
+        </div>
+        <div class="node-text-wrapper">
+          <span class="node-label">Read</span>
+          <span class="node-status">Active</span>
+        </div>
+      </div>
+
+      <!-- Research (Blue) -->
+      <div id="node-research" class="node-card clay-blue">
+        <div class="node-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="node-text-wrapper">
+          <span class="node-label">Research</span>
+          <span class="node-status" id="research-status">Pending</span>
+        </div>
+      </div>
+
+      <!-- Human Approval Gate (Yellow) -->
+      <div id="gate-approval" class="approval-gate" aria-hidden="true">
+        <div class="gate-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#713F12" strokeWidth="3"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Approval Gate
+        </div>
+        <p style="font-size: 13px; font-weight: 800; color: #713F12; opacity: 0.85;">Approve email launch?</p>
+        <div class="gate-actions">
+          <div class="btn-reject">Skip</div>
+          <div class="btn-approve" id="approve-btn" role="img" aria-label="Approve"></div>
+        </div>
+      </div>
+
+      <!-- Create (Peach) -->
+      <div id="node-create" class="node-card clay-peach">
+        <div class="node-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C2D12" strokeWidth="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div class="node-text-wrapper">
+          <span class="node-label">Create</span>
+          <span class="node-status" id="create-status">Locked</span>
+        </div>
+      </div>
+
+      <!-- Send (Mint) -->
+      <div id="node-send" class="node-card clay-mint">
+        <div class="node-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#064E3B" strokeWidth="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </div>
+        <div class="node-text-wrapper">
+          <span class="node-label">Send</span>
+          <span class="node-status" id="send-status">Locked</span>
+        </div>
+      </div>
+
+      <!-- Schedule (Yellow) -->
+      <div id="node-schedule" class="node-card clay-yellow">
+        <div class="node-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#713F12" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="node-text-wrapper">
+          <span class="node-label">Schedule</span>
+          <span class="node-status" id="schedule-status">Locked</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Initial settings
+      gsap.set(".noodle-bead", { strokeDashoffset: 500 });
+      gsap.set(".node-card", { scale: 0.9, opacity: 0 });
+      gsap.set("#gate-approval", { scale: 0.9, opacity: 0 });
+
+      // 1. Scene entrance and node animation
+      tl.to(".bg-grid", { backgroundPosition: "40px -40px", duration: 10.0, ease: "none" }, 0);
+      tl.to("#node-read", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.5)" }, 0.2);
+      
+      // 2. Noodle bead flows Read -> Research (starts at 1.0s)
+      tl.to("#bead-1", { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, 0.8);
+
+      // 3. Research node pops active
+      tl.to("#node-research", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" }, 1.8);
+      tl.set("#research-status", { textContent: "Active" }, 2.0);
+      
+      // Node puff animation when completed
+      tl.to("#node-research", { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 2.8);
+      tl.set("#research-status", { textContent: "Done" }, 3.0);
+
+      // 4. Bead flows Research -> Approval Gate (starts at 3.0s)
+      tl.to("#bead-2", { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, 3.0);
+
+      // 5. Gate appears
+      tl.to("#gate-approval", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.5)" }, 3.6);
+
+      // Gate wiggles/glows, waiting for user click (4.4s - 5.3s)
+      tl.to("#approve-btn", { scale: 1.08, repeat: 2, yoyo: true, duration: 0.3, ease: "sine.inOut" }, 4.4);
+
+      // 6. User Click Approve (starts at 5.5s)
+      tl.to("#approve-btn", { scale: 0.9, duration: 0.1, ease: "power1.in" }, 5.5);
+      tl.to("#approve-btn", { scale: 1, duration: 0.3, ease: "back.out(1.5)" }, 5.6);
+      
+      // Gate flashes green (changes background) and bounces
+      tl.to("#gate-approval", { 
+        backgroundColor: "#D1FAE5", 
+        borderColor: "#34D399",
+        scale: 1.03, 
+        duration: 0.3, 
+        ease: "power2.out" 
+      }, 5.6);
+      tl.to("#gate-approval", { scale: 1, duration: 0.4, ease: "back.out(1.2)" }, 5.9);
+
+      // 7. Bead flows Approval -> Create (starts at 6.0s)
+      tl.to("#bead-3", { strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" }, 6.0);
+
+      // 8. Create Node appears and puffs active
+      tl.to("#node-create", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" }, 6.8);
+      tl.set("#create-status", { textContent: "Active" }, 7.0);
+      tl.to("#node-create", { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 7.6);
+      tl.set("#create-status", { textContent: "Done" }, 7.8);
+
+      // 9. Bead splits and flows to Send & Schedule (starts at 7.8s)
+      tl.to("#bead-4", { strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" }, 7.8);
+      tl.to("#bead-5", { strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" }, 7.8);
+
+      // 10. Send and Schedule nodes pop active
+      tl.to("#node-send", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" }, 8.4);
+      tl.set("#send-status", { textContent: "Sent" }, 8.6);
+      tl.to("#node-schedule", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" }, 8.6);
+      tl.set("#schedule-status", { textContent: "Scheduled" }, 8.8);
+
+      // 11. End camera zoom and fade out (starts at 9.0s, ends at 10.0s)
+      tl.to(".scene-container", { scale: 1.15, opacity: 0, duration: 1.0, ease: "power2.in" }, 9.0);
+
+      window.__timelines["scene4"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Nunito', sans-serif;
+        color: #2F2E2C;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #FAF8F5;
+        overflow: hidden;
+        transform-origin: center center;
+        display: block;
+      }
+
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(139, 120, 90, 0.03) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(139, 120, 90, 0.03) 2px, transparent 2px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 3;
+      }
+
+      /* Dashboard */
+      .dashboard {
+        position: absolute;
+        left: 80px;
+        top: 90px;
+        width: 1760px;
+        height: 900px;
+        display: flex;
+        gap: 30px;
+        z-index: 5;
+        transform-origin: center center;
+      }
+
+      /* Clay Panel styling */
+      .clay-panel {
+        background: #ffffff;
+        border-radius: 32px;
+        border: 3px solid #ffffff;
+        box-shadow: 
+          0 24px 48px rgba(139, 120, 90, 0.08),
+          inset -8px -8px 16px rgba(120, 110, 90, 0.05),
+          inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        height: 100%;
+      }
+
+      .panel-header {
+        padding: 24px 30px;
+        border-bottom: 2px dashed rgba(47, 46, 44, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .panel-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        color: #2F2E2C;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Left: Chat Panel */
+      #chat-panel {
+        width: 480px;
+      }
+      .chat-messages {
+        flex: 1;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .message {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 90%;
+      }
+      .message.user {
+        align-self: flex-start;
+      }
+      .user-bubble {
+        background: #E9E3FF; /* Lavender */
+        color: #3B2375;
+        border-radius: 20px 20px 20px 4px;
+        padding: 16px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        border: 2px solid #ffffff;
+        box-shadow: 
+          0 10px 20px rgba(168, 85, 247, 0.05),
+          inset -4px -4px 8px rgba(168, 85, 247, 0.1),
+          inset 4px 4px 8px #ffffff;
+      }
+      .chat-input-area {
+        margin: 30px;
+        padding: 16px 24px;
+        background: #F1EFEA;
+        border-radius: 20px;
+        border: 2px solid rgba(255,255,255,0.8);
+        box-shadow: 
+          inset 2px 2px 5px rgba(120, 110, 90, 0.08),
+          0 4px 8px rgba(255, 255, 255, 0.5);
+        color: #4A4845;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Middle: Kanban Task Panel */
+      #kanban-panel {
+        width: 740px;
+      }
+      .kanban-columns {
+        flex: 1;
+        padding: 30px;
+        display: flex;
+        gap: 20px;
+      }
+      .kanban-column {
+        flex: 1;
+        background: #FAF8F5;
+        border-radius: 24px;
+        border: 2px solid rgba(255,255,255,0.6);
+        box-shadow: inset 3px 3px 6px rgba(120, 110, 90, 0.04);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        position: relative;
+      }
+      .column-header {
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 12px;
+        text-align: center;
+        border: 2px solid #ffffff;
+      }
+      .col-plan { background: #E9E3FF; color: #3B2375; }
+      .col-act { background: #DCEEFF; color: #1E3A8A; }
+      .col-done { background: #D1FAE5; color: #064E3B; }
+
+      /* Task Card (Sticker) */
+      .task-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 2px solid #ffffff;
+        padding: 16px;
+        box-shadow: 
+          0 10px 20px rgba(139, 120, 90, 0.06),
+          inset -4px -4px 8px rgba(120, 110, 90, 0.04),
+          inset 4px 4px 8px #ffffff;
+        font-size: 14px;
+        font-weight: 800;
+        color: #2F2E2C;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: absolute;
+        width: 188px;
+        z-index: 10;
+        cursor: pointer;
+        transform-origin: center center;
+      }
+      .task-tag {
+        display: inline-block;
+        align-self: flex-start;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: 1px solid #ffffff;
+      }
+
+      /* Clay Stamp completed mark */
+      .clay-stamp {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #D1FAE5;
+        border: 3px solid #059669;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 
+          0 8px 16px rgba(16, 185, 129, 0.3),
+          inset -4px -4px 8px rgba(6, 78, 59, 0.1),
+          inset 4px 4px 8px rgba(255,255,255,0.7);
+        transform: scale(0) rotate(-25deg);
+        z-index: 20;
+      }
+
+      /* Right: Live Tool Results Panel */
+      #tools-panel {
+        width: 470px;
+      }
+      .results-area {
+        flex: 1;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .mini-browser {
+        background: #FAF8F5;
+        border-radius: 20px;
+        border: 2px solid rgba(255,255,255,0.8);
+        box-shadow: inset 3px 3px 6px rgba(120, 110, 90, 0.05);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .browser-bar {
+        height: 24px;
+        background: #ffffff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-family: monospace;
+        font-size: 11px;
+        color: #4A4845;
+        border: 1px solid rgba(120, 110, 90, 0.08);
+      }
+      .progress-bar-container {
+        height: 12px;
+        background: #E5E5E0;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid #ffffff;
+        box-shadow: inset 1px 1px 3px rgba(0,0,0,0.1);
+      }
+      .progress-fill {
+        height: 100%;
+        background: #3B82F6;
+        width: 0%;
+        border-radius: 6px;
+        box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);
+      }
+      .chart-container {
+        flex: 1;
+        background: #FAF8F5;
+        border-radius: 20px;
+        border: 2px solid rgba(255,255,255,0.8);
+        box-shadow: inset 3px 3px 6px rgba(120, 110, 90, 0.05);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+      }
+      .clay-donut {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: conic-gradient(#10B981 0% 75%, #DCEEFF 75% 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 
+          0 10px 20px rgba(16, 185, 129, 0.1),
+          inset -4px -4px 8px rgba(0,0,0,0.05),
+          inset 4px 4px 8px rgba(255,255,255,0.9);
+      }
+      .donut-hole {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #FAF8F5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 
+          inset 2px 2px 5px rgba(0,0,0,0.05),
+          0 4px 8px rgba(255,255,255,0.8);
+      }
+      .chart-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene3" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-grid"></div>
+
+      <!-- Dashboard Layout -->
+      <div class="dashboard">
+        <!-- 1. Chat Instruction Panel -->
+        <div id="chat-panel" class="clay-panel">
+          <div class="panel-header">
+            <span class="panel-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F2E2C" strokeWidth="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Instruction
+            </span>
+          </div>
+          <div class="chat-messages">
+            <div class="message user" id="user-msg-1">
+              <div class="user-bubble">
+                Generate sales report &amp; compile team update.
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <span>Ask Ampere to do anything...</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A7875" strokeWidth="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+        </div>
+
+        <!-- 2. Agent Kanban Task Board -->
+        <div id="kanban-panel" class="clay-panel">
+          <div class="panel-header">
+            <span class="panel-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F2E2C" strokeWidth="2.5"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              Agent Tasks
+            </span>
+          </div>
+          <div class="kanban-columns">
+            <!-- Plan Column -->
+            <div class="kanban-column" id="col-plan-container">
+              <span class="column-header col-plan">Plan</span>
+              
+              <!-- Active moving card (absolute coordinates dynamically animated) -->
+              <div id="task-sticker" class="task-card">
+                <span class="task-tag col-act" style="background:#DCEEFF; color:#1E3A8A;">Task #102</span>
+                <p>Compile Q3 Sales Report</p>
+                <div class="clay-stamp" id="done-stamp">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#047857" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+
+            </div>
+            <!-- Act Column -->
+            <div class="kanban-column" id="col-act-container">
+              <span class="column-header col-act">Act</span>
+            </div>
+            <!-- Verify Column -->
+            <div class="kanban-column" id="col-done-container">
+              <span class="column-header col-done">Verify</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Live Tool Results Panel -->
+        <div id="tools-panel" class="clay-panel">
+          <div class="panel-header">
+            <span class="panel-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F2E2C" strokeWidth="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Live Execution
+            </span>
+          </div>
+          <div class="results-area">
+            <!-- Browser executing search/action -->
+            <div class="mini-browser">
+              <div class="browser-bar">
+                https://stripe.com/dashboard/reports
+              </div>
+              <p style="font-size: 13px; font-weight: 700; opacity: 0.8;">Fetching sales data...</p>
+              <div class="progress-bar-container">
+                <div class="progress-fill" id="browser-progress"></div>
+              </div>
+            </div>
+
+            <!-- Visual Chart outputs -->
+            <div class="chart-container" id="chart-panel-inside">
+              <p class="chart-title">Q3 Growth Summary</p>
+              <div class="clay-donut">
+                <div class="donut-hole">
+                  <span style="font-size: 18px; font-weight: 800; color: #064E3B;">+75%</span>
+                  <span style="font-size: 10px; font-weight: 700; opacity: 0.6; text-transform: uppercase;">Direct</span>
+                </div>
+              </div>
+              <p style="font-size: 12px; font-weight: 700; color: #047857; text-align: center;">Report Compiled Successfully</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+
+      // Calculate container center coordinates relative to Kanban columns
+      // Col 1 is inside #col-plan-container.
+      // Sticker should be positioned absolutely relative to #col-plan-container at first
+      // Let's set initial positions
+      gsap.set("#task-sticker", { x: 0, y: 50 });
+      gsap.set("#done-stamp", { scale: 0, opacity: 0 });
+      gsap.set("#browser-progress", { width: "0%" });
+      gsap.set("#chart-panel-inside", { scale: 0.9, opacity: 0 });
+      gsap.set("#user-msg-1", { x: -30, opacity: 0, scale: 0.9 });
+
+      // 1. Zoom in/Slide in Dashboard and Parallax Grid
+      tl.to(".bg-grid", { backgroundPosition: "-40px 40px", duration: 10.0, ease: "none" }, 0);
+      tl.from(".clay-panel", { y: 100, opacity: 0, scale: 0.98, duration: 1.2, stagger: 0.15, ease: "back.out(1.2)" }, 0);
+
+      // 2. User Message Bubble Animates
+      tl.to("#user-msg-1", { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.5)" }, 0.8);
+
+      // 3. Task Card emerges inside PLAN Column (starts at 1.8s)
+      tl.from("#task-sticker", { scale: 0, opacity: 0, duration: 0.8, ease: "back.out(1.4)" }, 1.8);
+
+      // 4. Task card moves to ACT column (starting at 3.2s, taking 1.2s)
+      // Act Column is 210px + 20px (gap) = 230px to the right
+      tl.to("#task-sticker", { 
+        x: 230, 
+        y: 60,
+        rotation: 4, 
+        duration: 1.0, 
+        ease: "back.out(1.1)" 
+      }, 3.2);
+
+      // 5. As task card hits ACT column, Browser tool triggers (progress bar fills up)
+      tl.to("#browser-progress", { width: "100%", duration: 2.2, ease: "power2.inOut" }, 3.8);
+
+      // 6. Task card moves to VERIFY column (starting at 6.0s, taking 1.0s)
+      // Done Column is 230px * 2 = 460px from PLAN column
+      tl.to("#task-sticker", { 
+        x: 460, 
+        y: 50,
+        rotation: -2, 
+        duration: 1.0, 
+        ease: "back.out(1.2)" 
+      }, 6.0);
+
+      // 7. Chart pops open (live tool result finishes)
+      tl.to("#chart-panel-inside", { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.4)" }, 6.8);
+
+      // 8. Completed checkmark stamp hits card (starts at 7.6s)
+      tl.to("#done-stamp", { 
+        scale: 1, 
+        opacity: 1, 
+        rotation: 0, 
+        duration: 0.5, 
+        ease: "back.out(1.8)" 
+      }, 7.6);
+      
+      // Card wiggle on stamp hit (elastic bounce)
+      tl.to("#task-sticker", { scale: 0.95, duration: 0.1, ease: "power1.in" }, 7.6);
+      tl.to("#task-sticker", { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.4)" }, 7.7);
+
+      // 9. Fade and zoom out transition at the end (starts at 9.0s, ends at 10.0s)
+      tl.to(".scene-container", { scale: 1.12, opacity: 0, duration: 1.0, ease: "power2.in" }, 9.0);
+
+      window.__timelines["scene3"] = tl;
+    </script>
+  </body>
+</html>
