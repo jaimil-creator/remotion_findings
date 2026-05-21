@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #030712;
+        overflow: hidden;
+      }
+      
+      /* Linear Background Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      /* Vignette */
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.8) 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Glassmorphism Cards */
+      .app-card {
+        position: absolute;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        padding: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        z-index: 5;
+        transform-origin: center center;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 8px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .dot.red { background: #ef4444; }
+      .dot.yellow { background: #f59e0b; }
+      .dot.green { background: #10b981; }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .card-body {
+        font-size: 13px;
+        color: #e2e8f0;
+        line-height: 1.5;
+      }
+
+      /* Specific Card Designs */
+      #slack-card {
+        width: 320px;
+        height: 150px;
+        left: 200px;
+        top: 150px;
+        border-left: 4px solid #3b82f6;
+      }
+
+      #code-card {
+        width: 420px;
+        height: 240px;
+        left: 140px;
+        top: 420px;
+        font-family: monospace;
+      }
+
+      #terminal-card {
+        width: 380px;
+        height: 180px;
+        left: 220px;
+        top: 750px;
+        font-family: monospace;
+        background: rgba(3, 7, 18, 0.6);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+      }
+
+      #calendar-card {
+        width: 340px;
+        height: 180px;
+        left: 1360px;
+        top: 180px;
+      }
+
+      #browser-card {
+        width: 440px;
+        height: 260px;
+        left: 1300px;
+        top: 600px;
+      }
+
+      /* Center Glowing Point */
+      #glowing-point {
+        position: absolute;
+        left: 930px;
+        top: 510px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #06b6d4 50%, transparent 100%);
+        box-shadow: 0 0 40px #06b6d4, 0 0 80px #3b82f6;
+        z-index: 10;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene1" data-width="1920" data-height="1080" class="scene-container">
+      <div class="bg-grid"></div>
+      <div class="vignette"></div>
+
+      <!-- Left Side chaotic cards -->
+      <div id="slack-card" class="app-card">
+        <div class="card-header">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+          <span class="card-title">Slack • #marketing</span>
+        </div>
+        <div class="card-body">
+          <p style="color: #94a3b8; margin-bottom: 4px;">Dave 10:14 AM</p>
+          <p>Did anyone update the campaign stats for the Q3 report?</p>
+        </div>
+      </div>
+
+      <div id="code-card" class="app-card">
+        <div class="card-header">
+          <span class="card-title" style="color: #3b82f6;">deploy_pipeline.py</span>
+        </div>
+        <div class="card-body" style="color: #a7f3d0; font-size: 12px;">
+          <div><span style="color: #f472b6;">import</span> os, sys, requests</div>
+          <div style="margin-top: 4px;"><span style="color: #f472b6;">def</span> <span style="color: #60a5fa;">trigger_build</span>():</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;url = <span style="color: #fbbf24;">"https://api.github.com/..."</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;headers = {<span style="color: #fbbf24;">"Authorization"</span>: ...}</div>
+          <div style="color: #ef4444; margin-top: 8px;">&gt;&gt; SyntaxError: unexpected EOF while parsing</div>
+        </div>
+      </div>
+
+      <div id="terminal-card" class="app-card">
+        <div class="card-header">
+          <span class="card-title" style="color: #f59e0b;">bash • compile</span>
+        </div>
+        <div class="card-body" style="font-size: 12px;">
+          <div>[build] Compiling assets...</div>
+          <div>[error] Connection timeout from agent-node-03</div>
+          <div style="color: #ef4444; font-weight: bold; margin-top: 10px;">Process finished with exit code 1</div>
+        </div>
+      </div>
+
+      <!-- Right Side chaotic cards -->
+      <div id="calendar-card" class="app-card">
+        <div class="card-header">
+          <span class="card-title">Calendar • Today</span>
+        </div>
+        <div class="card-body">
+          <div style="border-left: 3px solid #f59e0b; padding-left: 8px; margin-bottom: 8px;">
+            <p style="font-weight: 600;">Q3 Sync Meeting</p>
+            <p style="font-size: 11px; color: #94a3b8;">11:00 AM - 11:30 AM</p>
+          </div>
+          <div style="border-left: 3px solid #ef4444; padding-left: 8px;">
+            <p style="font-weight: 600; color: #fca5a5;">Fix Production Outage</p>
+            <p style="font-size: 11px; color: #94a3b8;">11:30 AM (OVERDUE)</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="browser-card" class="app-card">
+        <div class="card-header">
+          <span class="card-title">Chrome • Stripe Dashboard</span>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+              <p style="font-size: 11px; color: #94a3b8;">Net Revenue</p>
+              <p style="font-size: 20px; font-weight: 700; color: #10b981;">$14,248.50</p>
+            </div>
+            <div style="width: 80px; height: 35px; border-bottom: 2px solid #10b981; opacity: 0.5;"></div>
+          </div>
+          <div style="font-size: 11px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+            Active webhook validation pending...
+          </div>
+        </div>
+      </div>
+
+      <!-- The single compressed point -->
+      <div id="glowing-point"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Initial drift and parallax of background grid
+      tl.to(".bg-grid", { backgroundPosition: "40px 40px", duration: 6.0, ease: "none" }, 0);
+
+      // 2. Continuous drift of individual app cards (ambient motion)
+      tl.to("#slack-card", { x: 50, y: -30, rotation: 3, duration: 5.0, ease: "power1.out" }, 0);
+      tl.to("#code-card", { x: -30, y: 40, rotation: -2, duration: 5.0, ease: "power1.out" }, 0);
+      tl.to("#terminal-card", { x: 40, y: 20, rotation: 4, duration: 5.0, ease: "power1.out" }, 0);
+      tl.to("#calendar-card", { x: -40, y: 30, rotation: -3, duration: 5.0, ease: "power1.out" }, 0);
+      tl.to("#browser-card", { x: 30, y: -50, rotation: 2, duration: 5.0, ease: "power1.out" }, 0);
+
+      // 3. Subtle glitch jitter effect at around 2.0s to 3.5s
+      const jitterTimes = [2.1, 2.15, 2.2, 2.8, 2.85, 2.9];
+      jitterTimes.forEach(t => {
+        tl.to(".app-card", { x: "+=4", y: "-=4", opacity: 0.85, skewX: 2, duration: 0.05, ease: "none", overwrite: "auto" }, t);
+        tl.to(".app-card", { x: "-=4", y: "+=4", opacity: 1, skewX: 0, duration: 0.05, ease: "none", overwrite: "auto" }, t + 0.05);
+      });
+
+      // 4. Compression inward into a single glowing point (starts at 5.0s, ends at 6.0s)
+      const cx = 960;
+      const cy = 540;
+
+      // Card-specific coordinates to center them exactly
+      tl.to("#slack-card", { left: cx - 160, top: cy - 75, scale: 0, opacity: 0, rotation: 30, duration: 0.8, ease: "back.in(1.2)" }, 5.0);
+      tl.to("#code-card", { left: cx - 210, top: cy - 120, scale: 0, opacity: 0, rotation: -25, duration: 0.8, ease: "back.in(1.2)" }, 5.1);
+      tl.to("#terminal-card", { left: cx - 190, top: cy - 90, scale: 0, opacity: 0, rotation: 20, duration: 0.8, ease: "back.in(1.2)" }, 5.2);
+      tl.to("#calendar-card", { left: cx - 170, top: cy - 90, scale: 0, opacity: 0, rotation: -20, duration: 0.8, ease: "back.in(1.2)" }, 5.15);
+      tl.to("#browser-card", { left: cx - 220, top: cy - 130, scale: 0, opacity: 0, rotation: 15, duration: 0.8, ease: "back.in(1.2)" }, 5.25);
+
+      // 5. Reveal the central glowing point
+      tl.set("#glowing-point", { scale: 0, opacity: 0 }, 0);
+      tl.to("#glowing-point", { scale: 1.5, opacity: 1, duration: 0.4, ease: "power2.out" }, 5.4);
+      tl.to("#glowing-point", { scale: 0, opacity: 0, duration: 0.4, ease: "power2.in", overwrite: "auto" }, 5.8);
+
+      window.__timelines["scene1"] = tl;
+    </script>
+  </body>
+</html>

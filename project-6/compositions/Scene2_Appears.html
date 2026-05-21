@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #030712;
+        overflow: hidden;
+        transform-origin: center center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.85) 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Central Core styling */
+      .core-wrapper {
+        position: absolute;
+        left: 960px;
+        top: 460px;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justifyContent: center;
+      }
+
+      #central-core {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #a855f7 40%, #3b82f6 70%, transparent 100%);
+        box-shadow: 
+          0 0 30px rgba(168, 85, 247, 0.6), 
+          0 0 60px rgba(59, 130, 246, 0.4),
+          0 0 100px rgba(6, 182, 212, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #outer-ring {
+        position: absolute;
+        left: -40px;
+        top: -40px;
+        width: 220px;
+        height: 220px;
+        border: 2px dashed rgba(6, 182, 212, 0.4);
+        border-radius: 50%;
+        z-index: 9;
+        box-shadow: 0 0 15px rgba(6, 182, 212, 0.1);
+      }
+
+      /* Orbit system */
+      .orbit-container {
+        position: absolute;
+        left: 960px;
+        top: 460px;
+        width: 0;
+        height: 0;
+        z-index: 8;
+        transform-origin: center center;
+      }
+
+      .orbit-card {
+        position: absolute;
+        width: 180px;
+        height: 60px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 30px;
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        z-index: 8;
+      }
+
+      .icon-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-text {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #f1f5f9;
+      }
+
+      /* Hero cinematic caption */
+      #hero-text {
+        position: absolute;
+        bottom: 200px;
+        width: 100%;
+        text-align: center;
+        font-size: 58px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        color: #fff;
+        z-index: 15;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      }
+
+      .accent-blue {
+        color: #3b82f6;
+        text-shadow: 0 0 25px rgba(59, 130, 246, 0.5);
+      }
+      .accent-cyan {
+        color: #06b6d4;
+        text-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene2" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-grid"></div>
+      <div class="vignette"></div>
+
+      <!-- Core Element -->
+      <div class="core-wrapper">
+        <div id="central-core">
+          <!-- Nested Ampere symbol -->
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div id="outer-ring"></div>
+      </div>
+
+      <!-- Orbiting Chips -->
+      <div id="orbit-wrapper" class="orbit-container">
+        <!-- 5 nodes positioned via absolute offset in JS -->
+        <div class="orbit-card" id="card-chat">
+          <div class="icon-circle" style="background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="card-text">Chat</span>
+        </div>
+
+        <div class="orbit-card" id="card-browser">
+          <div class="icon-circle" style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.4);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+          </div>
+          <span class="card-text">Browser</span>
+        </div>
+
+        <div class="orbit-card" id="card-files">
+          <div class="icon-circle" style="background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.4);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <span class="card-text">Files</span>
+        </div>
+
+        <div class="orbit-card" id="card-workflows">
+          <div class="icon-circle" style="background: rgba(236, 72, 153, 0.2); border: 1px solid rgba(236, 72, 153, 0.4);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <span class="card-text">Workflows</span>
+        </div>
+
+        <div class="orbit-card" id="card-devices">
+          <div class="icon-circle" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <span class="card-text">Devices</span>
+        </div>
+      </div>
+
+      <!-- Cinematic hero subtitle -->
+      <div id="hero-text">
+        One AI assistant. <span class="accent-blue">Real</span> <span class="accent-cyan">actions.</span>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Position orbit cards dynamically in circle of radius 320px
+      const radius = 320;
+      const cards = [
+        { id: "#card-chat", angle: 0 },
+        { id: "#card-browser", angle: (2 * Math.PI) / 5 },
+        { id: "#card-files", angle: (4 * Math.PI) / 5 },
+        { id: "#card-workflows", angle: (6 * Math.PI) / 5 },
+        { id: "#card-devices", angle: (8 * Math.PI) / 5 }
+      ];
+
+      cards.forEach(c => {
+        const x = radius * Math.cos(c.angle);
+        const y = radius * Math.sin(c.angle);
+        gsap.set(c.id, { x: x, y: y, xPercent: -50, yPercent: -50 });
+      });
+
+      // 1. Core reveal
+      tl.fromTo("#central-core", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "back.out(1.7)" }, 0.2);
+      tl.fromTo("#outer-ring", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.4, ease: "power2.out" }, 0.5);
+      tl.to("#outer-ring", { rotation: 360, duration: 6.0, ease: "none" }, 0);
+
+      // 2. Snap cards into orbit from the center core
+      tl.from(".orbit-card", { scale: 0, opacity: 0, x: 0, y: 0, xPercent: -50, yPercent: -50, duration: 1.2, stagger: 0.15, ease: "back.out(1.2)" }, 0.8);
+
+      // 3. Orbit slow rotation (container rotation)
+      tl.to("#orbit-wrapper", { rotation: 45, duration: 6.0, ease: "power1.out" }, 0);
+      // Keep cards oriented rightside up during orbit
+      tl.to(".orbit-card", { rotation: -45, duration: 6.0, ease: "power1.out" }, 0);
+
+      // 4. Hero text reveal
+      tl.fromTo("#hero-text", { y: 50, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" }, 1.8);
+
+      // 5. Background grid parallax
+      tl.to(".bg-grid", { backgroundPosition: "40px -40px", duration: 6.0, ease: "none" }, 0);
+
+      // 6. Camera zoom and fade transition (starting at 5.0s, ends at 6.0s)
+      tl.to(".scene-container", { scale: 1.15, opacity: 0, duration: 1.0, ease: "power2.in" }, 5.0);
+
+      window.__timelines["scene2"] = tl;
+    </script>
+  </body>
+</html>

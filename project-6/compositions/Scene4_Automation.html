@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #030712;
+        overflow: hidden;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.85) 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* SVG Connections Layer */
+      .connections-svg {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      .base-path {
+        stroke: rgba(255, 255, 255, 0.08);
+        stroke-width: 4;
+        fill: none;
+      }
+
+      .pulse-path {
+        stroke: #06b6d4;
+        stroke-width: 4;
+        fill: none;
+        stroke-dasharray: 40 180;
+        stroke-dashoffset: 0;
+        filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.8));
+      }
+
+      /* Workflow Nodes */
+      .node-card {
+        position: absolute;
+        width: 260px;
+        height: 110px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        z-index: 5;
+        transform-origin: center center;
+      }
+
+      .node-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .node-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .node-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #f1f5f9;
+      }
+
+      .node-desc {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      /* Status Checkmark indicator */
+      .status-indicator {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #10b981;
+        border: 2px solid #030712;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0);
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      }
+
+      /* Individual node coordinates */
+      #node-1 { left: 160px; top: 480px; }
+      #node-2 { left: 560px; top: 380px; }
+      #node-3 { left: 960px; top: 480px; }
+      #node-4 { left: 1360px; top: 380px; }
+
+      /* Human Approval Gate popup */
+      .approval-gate {
+        position: absolute;
+        left: 960px;
+        top: 480px;
+        transform: translate(-50%, -50%) scale(0);
+        width: 320px;
+        background: rgba(30, 41, 59, 0.95);
+        border: 2px solid #f59e0b;
+        border-radius: 20px;
+        padding: 24px;
+        z-index: 10;
+        opacity: 0;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(245, 158, 11, 0.3);
+        backdrop-filter: blur(20px);
+        text-align: center;
+      }
+
+      .gate-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #f59e0b;
+        margin-bottom: 8px;
+      }
+
+      .gate-desc {
+        font-size: 12px;
+        color: #e2e8f0;
+        margin-bottom: 20px;
+        line-height: 1.4;
+      }
+
+      .gate-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .gate-btn {
+        padding: 10px 20px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+      }
+
+      .gate-btn.approve {
+        background: #f59e0b;
+        color: #030712;
+      }
+
+      /* Animated cursor element */
+      #cursor {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        z-index: 20;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene4" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-grid"></div>
+      <div class="vignette"></div>
+
+      <!-- Connections layer -->
+      <svg class="connections-svg" width="1920" height="1080">
+        <!-- Path 1 -> 2 -->
+        <path class="base-path" id="base1" d="M 420 535 C 490 535, 490 435, 560 435" />
+        <path class="pulse-path" id="pulse1" d="M 420 535 C 490 535, 490 435, 560 435" />
+
+        <!-- Path 2 -> 3 -->
+        <path class="base-path" id="base2" d="M 820 435 C 890 435, 890 535, 960 535" />
+        <path class="pulse-path" id="pulse2" d="M 820 435 C 890 435, 890 535, 960 535" />
+
+        <!-- Path 3 -> 4 -->
+        <path class="base-path" id="base3" d="M 1220 535 C 1290 535, 1290 435, 1360 435" />
+        <path class="pulse-path" id="pulse3" d="M 1220 535 C 1290 535, 1290 435, 1360 435" />
+      </svg>
+
+      <!-- Nodes -->
+      <div class="node-card" id="node-1">
+        <div class="status-indicator" id="status-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="node-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="node-info">
+          <span class="node-title">1. Read Email</span>
+          <span class="node-desc">Analyze newsletter</span>
+        </div>
+      </div>
+
+      <div class="node-card" id="node-2">
+        <div class="status-indicator" id="status-2">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="node-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="node-info">
+          <span class="node-title">2. Web Search</span>
+          <span class="node-desc">Extract competitor pricing</span>
+        </div>
+      </div>
+
+      <div class="node-card" id="node-3">
+        <div class="status-indicator" id="status-3">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="node-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div class="node-info">
+          <span class="node-title">3. Verify Info</span>
+          <span class="node-desc">Generate report</span>
+        </div>
+      </div>
+
+      <div class="node-card" id="node-4">
+        <div class="status-indicator" id="status-4">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="node-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2"><rect width="20" height="15" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+        </div>
+        <div class="node-info">
+          <span class="node-title">4. Send Message</span>
+          <span class="node-desc">Slack notification</span>
+        </div>
+      </div>
+
+      <!-- Human Gate Modal Overlay -->
+      <div class="approval-gate" id="approval-gate">
+        <div class="gate-title">Approval Required</div>
+        <div class="gate-desc">Confirm draft pricing report before publishing to team channel.</div>
+        <div class="gate-buttons">
+          <button class="gate-btn reject" style="background: rgba(255,255,255,0.05); color: #fff;">Modify</button>
+          <button class="gate-btn approve" id="approve-btn">Approve</button>
+        </div>
+      </div>
+
+      <!-- Pointer cursor -->
+      <svg id="cursor" viewBox="0 0 24 24" fill="none">
+        <path d="M4.5 3V17.5L9.2 13.8L14.5 21L17.5 19L12.5 12L18.5 11.5L4.5 3Z" fill="#fff" stroke="#000" strokeWidth="1.5"/>
+      </svg>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Entrance of Nodes (0.0s - 1.5s)
+      tl.from("#node-1", { x: -300, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.2);
+      tl.from("#node-2", { x: -300, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.4);
+      tl.from("#node-3", { x: -300, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.6);
+      tl.from("#node-4", { x: -300, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.8);
+
+      // Hide pulse paths initially
+      gsap.set(".pulse-path", { strokeDashoffset: 220 });
+
+      // 2. Pulse Flow 1 -> 2 (1.0s - 1.8s)
+      tl.to("#pulse1", { strokeDashoffset: -220, duration: 0.8, ease: "none" }, 1.0);
+      tl.to("#status-1", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out" }, 1.7);
+
+      // 3. Pulse Flow 2 -> 3 (1.8s - 2.6s)
+      tl.to("#pulse2", { strokeDashoffset: -220, duration: 0.8, ease: "none" }, 1.8);
+      tl.to("#status-2", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out" }, 2.5);
+
+      // 4. Human Gate popup at 2.8s
+      tl.to("#approval-gate", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.2)" }, 2.8);
+
+      // 5. Cursor interaction: moves, hovers, clicks Approve (3.5s - 4.5s)
+      tl.set("#cursor", { left: 700, top: 700, opacity: 1 }, 3.4);
+      // Move to approve button
+      tl.to("#cursor", { left: 1040, top: 560, duration: 0.8, ease: "power2.inOut" }, 3.5);
+      // Pulse click
+      tl.to("#cursor", { scale: 0.8, duration: 0.1 }, 4.3);
+      tl.to("#cursor", { scale: 1, duration: 0.1 }, 4.4);
+      tl.to("#approve-btn", { backgroundColor: "#10b981", color: "#fff", scale: 0.95, duration: 0.1 }, 4.3);
+      tl.to("#approve-btn", { scale: 1, duration: 0.1 }, 4.4);
+
+      // Hide cursor
+      tl.to("#cursor", { opacity: 0, duration: 0.2 }, 4.6);
+
+      // Dismiss Gate Modal
+      tl.to("#approval-gate", { scale: 0, opacity: 0, duration: 0.4, ease: "power2.in" }, 4.7);
+
+      // 6. Pulse Flow 3 -> 4 (5.1s - 5.9s)
+      tl.to("#status-3", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out" }, 5.1);
+      tl.to("#pulse3", { strokeDashoffset: -220, duration: 0.8, ease: "none" }, 5.1);
+      tl.to("#status-4", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out" }, 5.8);
+
+      // 7. Background grid parallax
+      tl.to(".bg-grid", { backgroundPosition: "80px -80px", duration: 10.0, ease: "none" }, 0);
+
+      // 8. Exit transition: camera zoom (starts at 9.0s, ends at 10.0s)
+      tl.to(".scene-container", { scale: 1.2, opacity: 0, duration: 1.0, ease: "power3.in" }, 9.0);
+
+      window.__timelines["scene4"] = tl;
+    </script>
+  </body>
+</html>

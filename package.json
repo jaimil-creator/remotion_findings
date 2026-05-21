@@ -1,0 +1,38 @@
+{
+  "name": "remotion",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "studio": "remotion studio src/Root.tsx",
+    "studio:project-2": "remotion studio project-2/src/index.ts",
+    "studio:project-3": "remotion studio project-3/src/index.ts",
+    "studio:project-4": "remotion studio project-4/src/index.tsx",
+    "render": "remotion render src/Root.tsx SaaSPromo out.mp4",
+    "render:project-2": "remotion render project-2/src/index.ts SaasPromo project-2.mp4",
+    "render:project-3": "remotion render project-3/src/index.ts Project3 project-3.mp4",
+    "render:project-4": "remotion render project-4/src/index.tsx AmpereAd project-4.mp4",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "check": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
+    "@remotion/cli": "^4.0.460",
+    "@remotion/three": "^4.0.460",
+    "@types/three": "^0.184.1",
+    "ogl": "^1.0.11",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "remotion": "^4.0.460",
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "@remotion/eslint-plugin": "^4.0.460",
+    "eslint": "^8.57.1"
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-container {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: #030712;
+        overflow: hidden;
+        transform-origin: center center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      /* Grid */
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 80px 80px;
+        background-position: center center;
+        z-index: 1;
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.9) 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Logo Orb */
+      #logo-container {
+        margin-bottom: 40px;
+        z-index: 5;
+        position: relative;
+      }
+
+      #logo-orb {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #3b82f6 40%, #8b5cf6 75%, transparent 100%);
+        box-shadow: 
+          0 0 40px rgba(59, 130, 246, 0.6), 
+          0 0 80px rgba(139, 92, 246, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Text block */
+      #cta-text {
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: -2px;
+        text-align: center;
+        max-width: 900px;
+        line-height: 1.2;
+        margin-bottom: 48px;
+        z-index: 5;
+      }
+
+      .gradient-span {
+        background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.3));
+      }
+
+      /* Button */
+      #cta-button {
+        padding: 18px 40px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 30px;
+        cursor: pointer;
+        z-index: 5;
+        box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4), 0 0 25px rgba(139, 92, 246, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="scene6" data-width="1920" data-height="1080" class="scene-container" data-layout-allow-overflow="true">
+      <div class="bg-grid"></div>
+      <div class="vignette"></div>
+
+      <!-- Centered Logo -->
+      <div id="logo-container">
+        <div id="logo-orb">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Action text -->
+      <h1 id="cta-text">
+        Build your personal AI agent with <span class="gradient-span">Ampere</span>.
+      </h1>
+
+      <!-- CTA Button -->
+      <button id="cta-button">Start Building</button>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Set initial state in GSAP
+      gsap.set("#logo-orb", { scale: 0 });
+      gsap.set("#cta-text", { y: 30, opacity: 0 });
+      gsap.set("#cta-button", { y: 20, opacity: 0 });
+
+      // 1. Logo Orb reveal
+      tl.to("#logo-orb", { scale: 1, rotation: 360, duration: 1.4, ease: "back.out(1.5)" }, 0.2);
+
+      // 2. CTA Text reveal
+      tl.to("#cta-text", { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, 0.8);
+
+      // 3. Button reveal
+      tl.to("#cta-button", { opacity: 1, y: 0, duration: 1.0, ease: "power3.out" }, 1.4);
+
+      // 4. Subtle button heartbeat pulse
+      tl.to("#cta-button", { scale: 1.04, boxShadow: "0 20px 45px rgba(59, 130, 246, 0.6), 0 0 35px rgba(139, 92, 246, 0.4)", duration: 1.0, ease: "sine.inOut" }, 2.4);
+      tl.to("#cta-button", { scale: 1.0, boxShadow: "0 15px 35px rgba(59, 130, 246, 0.4), 0 0 25px rgba(139, 92, 246, 0.2)", duration: 1.0, ease: "sine.inOut" }, 3.4);
+      tl.to("#cta-button", { scale: 1.04, boxShadow: "0 20px 45px rgba(59, 130, 246, 0.6), 0 0 35px rgba(139, 92, 246, 0.4)", duration: 1.0, ease: "sine.inOut" }, 4.4);
+
+      // 5. Continuous push-in camera effect
+      tl.to(".scene-container", { scale: 1.06, duration: 6.0, ease: "none" }, 0);
+      tl.to(".bg-grid", { backgroundPosition: "30px -30px", duration: 6.0, ease: "none" }, 0);
+
+      // 6. Final slow fade out at the very end
+      tl.to(".scene-container", { opacity: 0, duration: 0.6, ease: "power2.in" }, 5.4);
+
+      window.__timelines["scene6"] = tl;
+    </script>
+  </body>
+</html>
